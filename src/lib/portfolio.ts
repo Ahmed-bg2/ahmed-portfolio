@@ -76,7 +76,7 @@ export const profile = {
   title: "AI & Data Engineering Student · Startup Co-founder",
   intro:
     "Co-founder of FixiTechPRO and engineering student at EPI Digital School, specializing in AI & Data. I turn real-world needs into practical web tools and AI workflows.",
-  availability: "Open to AI / Data & Full-Stack internships",
+  availability: "Open to AI / Data internships",
   location: "Sousse, Tunisia",
   languages: ["English", "French", "Arabic"],
   emailAddress: "AhmedBenelghali@protonmail.com",

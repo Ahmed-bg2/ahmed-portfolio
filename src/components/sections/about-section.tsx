@@ -108,8 +108,8 @@ export function AboutSection() {
               What I&apos;m Looking For
             </p>
             <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
-              AI &amp; Data Engineering or Full-Stack internships, high-ownership product roles, and
-              meaningful technical collaborations.
+              AI &amp; Data Engineering internships, high-ownership product roles, and meaningful
+              technical collaborations.
             </p>
           </div>
         </ReflectiveCard>

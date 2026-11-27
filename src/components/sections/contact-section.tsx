@@ -126,7 +126,7 @@ export function ContactSection() {
       id="contact"
       eyebrow="06 / Contact"
       title="Let's build something useful."
-      description="Reach out for AI / Data or Full-Stack internships, product collaborations, or a FixiTechPRO walkthrough."
+      description="Reach out for AI / Data internships, product collaborations, or a FixiTechPRO walkthrough."
       tinted
     >
       <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr] lg:items-start">
