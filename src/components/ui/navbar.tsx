@@ -1,185 +1,220 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { useTheme } from "@/components/ui/theme-provider";
 import { navItems, profile } from "@/lib/portfolio";
 
 export function Navbar() {
-  const [activeSection, setActiveSection] = useState("#home");
+  const [activeHash, setActiveHash] = useState("#home");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
+  const isHome = pathname === "/";
 
-  const getHref = (href: string) => (isHomePage ? href : `/${href}`);
+  const hrefFor = (hash: string) => (isHome ? hash : `/${hash}`);
 
   useEffect(() => {
-    const sections = navItems.map((item) => item.href.replace("#", ""));
+    const sectionIds = ["home", ...navItems.map((item) => item.href.slice(1)), "contact"];
 
     const onScroll = () => {
-      const current = sections
-        .map((id) => {
-          const element = document.getElementById(id);
-          return {
-            id,
-            top: element ? Math.abs(element.getBoundingClientRect().top - 120) : Infinity
-          };
-        })
-        .sort((a, b) => a.top - b.top)[0];
+      setIsScrolled(window.scrollY > 24);
 
-      if (current) {
-        setActiveSection(`#${current.id}`);
+      if (!isHome) return;
+
+      const offset = 160;
+      let current = "#home";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= offset) {
+          current = `#${id}`;
+        }
       }
+      setActiveHash(current);
     };
 
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [isHome]);
 
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!isMobileMenuOpen) {
-      return undefined;
-    }
-
+    if (!isMobileMenuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsMobileMenuOpen(false);
-      }
+      if (event.key === "Escape") setIsMobileMenuOpen(false);
     };
-
     window.addEventListener("keydown", onKeyDown);
-
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [isMobileMenuOpen]);
 
   return (
-    <motion.header
-      className="fixed left-0 right-0 top-3 z-50 px-3 sm:top-4 sm:px-4"
-      initial={{ opacity: 0, y: -18 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    <header
+      className={[
+        "pointer-events-none fixed inset-x-0 z-50 px-4 transition-all duration-300 sm:px-6",
+        isScrolled ? "top-3" : "top-4 sm:top-5"
+      ].join(" ")}
     >
-      <nav className="glass-panel mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full px-3 sm:h-16 sm:px-5">
-        <a
-          href={getHref("#home")}
-          className="flex min-w-0 items-center gap-2.5 sm:gap-3"
-          aria-label="Go to hero section"
+      <div
+        className={[
+          "pointer-events-auto mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 rounded-full border px-2.5 pl-3 transition-all duration-300 backdrop-blur-xl sm:h-[3.75rem] sm:px-3 sm:pl-3.5",
+          isScrolled
+            ? "border-hairline/25 bg-surface/85 shadow-[0_18px_44px_-16px_rgba(2,12,24,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
+            : "border-hairline/18 bg-surface/65 shadow-[0_12px_32px_-16px_rgba(2,12,24,0.45),inset_0_1px_0_rgba(255,255,255,0.1)]"
+        ].join(" ")}
+      >
+        <Link
+          href={hrefFor("#home")}
           onClick={() => setIsMobileMenuOpen(false)}
+          className="group inline-flex min-h-[44px] items-center gap-2.5 text-sm font-semibold tracking-tight text-ink transition hover:text-accent-soft"
+          aria-label="Ahmed Ben Elghali — Home"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-full border border-sky-200/25 bg-gradient-to-br from-sky-200/22 via-emerald-200/14 to-pink-300/14 text-sm font-bold text-sky-50 shadow-glow">
-            AB
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-tealx-soft/35 bg-surface-elevated font-display text-xs font-bold tracking-tight text-tealx-soft transition duration-200 group-hover:scale-105 group-hover:border-accent-soft/70 group-hover:text-accent-soft">
+            {profile.initials}
           </span>
-          <span className="max-w-[10.5rem] truncate text-sm font-semibold tracking-wide text-slate-100 sm:max-w-none lg:inline">
+          <span className="font-display text-[0.92rem] font-semibold tracking-[-0.02em]">
             {profile.name}
           </span>
-        </a>
+        </Link>
 
-        <div className="hidden items-center gap-1 lg:flex">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={getHref(item.href)}
-              className="relative rounded-full px-3 py-2 text-sm text-slate-300 transition hover:text-white lg:px-4"
-              aria-current={isHomePage && activeSection === item.href ? "page" : undefined}
-            >
-              {isHomePage && activeSection === item.href && (
-                <motion.span
-                  layoutId="active-nav"
-                  className="absolute inset-0 rounded-full border border-sky-200/[0.18] bg-gradient-to-r from-sky-100/[0.09] via-emerald-100/[0.055] to-pink-100/[0.07] shadow-[0_0_24px_rgba(125,211,252,0.16)]"
-                  transition={{ duration: 0.32, ease: "easeOut" }}
-                />
-              )}
-              <span className="relative z-10">{item.label}</span>
-            </a>
-          ))}
+        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 md:flex">
+          {navItems.map((item) => {
+            const isActive = isHome && activeHash === item.href;
+            return (
+              <a
+                key={item.href}
+                href={hrefFor(item.href)}
+                aria-current={isActive ? "location" : undefined}
+                className={[
+                  "relative inline-flex min-h-[38px] items-center rounded-full px-3.5 text-[0.82rem] font-medium transition",
+                  isActive
+                    ? "text-tealx-soft"
+                    : "text-ink-secondary hover:bg-surface-elevated/60 hover:text-ink"
+                ].join(" ")}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full border border-tealx-soft/25 bg-tealx/15"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="hidden items-center gap-1.5 md:flex">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to ocean dark mode"}
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-hairline/20 bg-chrome/70 px-3 font-mono text-[0.72rem] font-medium text-ink-secondary transition hover:border-tealx-soft/50 hover:text-ink"
+          >
+            {theme === "dark" ? (
+              <>
+                <Sun className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
+                <span>Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-3.5 w-3.5 text-tealx-soft" aria-hidden="true" />
+                <span>Ocean</span>
+              </>
+            )}
+          </button>
+
+          <a
+            href={hrefFor("#contact")}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-gradient-to-r from-accent to-accent-deep px-4 text-[0.82rem] font-semibold text-white shadow-warm transition hover:-translate-y-0.5 hover:brightness-110"
+          >
+            Let&apos;s talk
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
 
-        <button
-          type="button"
-          className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-white/[0.045] text-slate-100 shadow-[0_0_22px_rgba(125,211,252,0.1)] transition hover:border-cyan-200/35 hover:bg-cyan-200/[0.08] lg:hidden"
-          aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-controls="mobile-navigation"
-          aria-expanded={isMobileMenuOpen}
-          onClick={() => setIsMobileMenuOpen((current) => !current)}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            {isMobileMenuOpen ? (
-              <motion.span
-                key="close"
-                initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
-                transition={{ duration: 0.18 }}
-              >
-                <X className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
-              </motion.span>
+        <div className="flex items-center gap-1.5 md:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to ocean dark mode"}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline/20 bg-chrome/70 text-ink transition hover:border-accent-soft/50"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4 text-accent-soft" aria-hidden="true" />
             ) : (
-              <motion.span
-                key="menu"
-                initial={{ opacity: 0, rotate: 45, scale: 0.8 }}
-                animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                exit={{ opacity: 0, rotate: -45, scale: 0.8 }}
-                transition={{ duration: 0.18 }}
-              >
-                <Menu className="h-[1.125rem] w-[1.125rem]" aria-hidden="true" />
-              </motion.span>
+              <Moon className="h-4 w-4 text-tealx-soft" aria-hidden="true" />
             )}
-          </AnimatePresence>
-        </button>
+          </button>
 
-        <span className="hidden w-9 lg:block" aria-hidden="true" />
-      </nav>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline/20 bg-chrome/70 text-ink transition hover:border-accent-soft/50"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+          >
+            {isMobileMenuOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
 
       <AnimatePresence>
         {isMobileMenuOpen && (
-          <motion.div
+          <motion.nav
             id="mobile-navigation"
-            role="navigation"
             aria-label="Mobile navigation"
-            className="glass-panel mx-auto mt-2 max-w-6xl overflow-hidden rounded-[1.5rem] p-2 shadow-[0_26px_70px_rgba(0,0,0,0.42)] lg:hidden"
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.24, ease: "easeOut" }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="pointer-events-auto mx-auto mt-2.5 max-w-5xl overflow-hidden rounded-3xl border border-hairline/25 bg-surface/95 p-3 shadow-2xl backdrop-blur-xl md:hidden"
           >
-            <div className="grid grid-cols-2 gap-2">
-              {navItems.map((item, index) => {
-                const isActive = isHomePage && activeSection === item.href;
-
+            <div className="grid gap-1">
+              {navItems.map((item) => {
+                const isActive = isHome && activeHash === item.href;
                 return (
-                  <motion.a
+                  <a
                     key={item.href}
-                    href={getHref(item.href)}
-                    className={[
-                      "relative overflow-hidden rounded-2xl border px-3 py-3 text-sm font-semibold transition",
-                      isActive
-                        ? "border-cyan-100/28 bg-cyan-100/[0.105] text-cyan-50 shadow-[0_0_22px_rgba(125,211,252,0.14)]"
-                        : "border-white/[0.075] bg-white/[0.035] text-slate-300 hover:border-cyan-200/24 hover:bg-cyan-100/[0.075] hover:text-white"
-                    ].join(" ")}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.025, duration: 0.22 }}
+                    href={hrefFor(item.href)}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    aria-current={isActive ? "page" : undefined}
+                    className={[
+                      "flex min-h-[44px] items-center justify-between rounded-2xl px-4 text-sm font-medium transition",
+                      isActive
+                        ? "border border-tealx-soft/30 bg-tealx/15 text-tealx-soft"
+                        : "text-ink-secondary hover:bg-surface-elevated/60 hover:text-ink"
+                    ].join(" ")}
                   >
-                    {isActive && (
-                      <span className="absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-cyan-100/80 to-transparent" />
-                    )}
-                    {item.label}
-                  </motion.a>
+                    <span>{item.label}</span>
+                  </a>
                 );
               })}
+              <a
+                href={hrefFor("#contact")}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="btn-primary mt-2 w-full"
+              >
+                Let&apos;s talk
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

@@ -1,228 +1,194 @@
 "use client";
 
-import { motion, useMotionTemplate, useSpring, useTransform } from "framer-motion";
-import { usePointerParallax } from "@/hooks/use-pointer-parallax";
+import { useEffect, useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useTheme } from "@/components/ui/theme-provider";
 
-type Particle = {
-  id: number;
-  left: string;
-  top: string;
-  size: number;
-  opacity: number;
-  delay: number;
-  duration: number;
-  color: string;
-  shadow: string;
+type NodePoint = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  warm: boolean;
 };
 
-const particleColors = [
-  { color: "rgba(186,230,253,0.9)", shadow: "0 0 16px rgba(125,211,252,0.42)" },
-  { color: "rgba(167,243,208,0.86)", shadow: "0 0 16px rgba(52,211,153,0.34)" },
-  { color: "rgba(253,186,116,0.82)", shadow: "0 0 16px rgba(251,191,36,0.3)" },
-  { color: "rgba(249,168,212,0.78)", shadow: "0 0 16px rgba(244,114,182,0.3)" }
-];
-
-const makeParticles = (count: number, offset: number, baseSize: number): Particle[] =>
-  Array.from({ length: count }, (_, index) => {
-    const seed = index + offset;
-    const tone = particleColors[seed % particleColors.length];
-
-    return {
-      id: seed,
-      left: `${(seed * 47) % 100}%`,
-      top: `${(seed * 71) % 100}%`,
-      size: baseSize + ((seed * 11) % 4) * 0.38,
-      opacity: 0.16 + ((seed * 17) % 44) / 100,
-      delay: ((seed * 13) % 10) * 0.28,
-      duration: 5.4 + ((seed * 19) % 8),
-      color: tone.color,
-      shadow: tone.shadow
-    };
-  });
-
-const particleLayers = [
-  { particles: makeParticles(70, 21, 0.8), depth: 4, className: "hidden sm:block opacity-70" },
-  { particles: makeParticles(48, 143, 1.05), depth: 10, className: "opacity-80" },
-  { particles: makeParticles(26, 317, 1.45), depth: 18, className: "opacity-90" }
-];
-
-const networkPaths = [
-  "M4 22 C14 15 24 18 33 27 C44 38 54 35 65 24 C74 15 86 16 96 25",
-  "M8 68 C18 54 31 58 42 66 C54 75 65 70 76 58 C84 49 91 52 98 61",
-  "M18 42 L29 34 L41 40 L54 29 L67 38 L82 31",
-  "M2 84 L17 76 L31 82 L46 72 L62 79 L79 69 L96 76",
-  "M11 12 L22 22 L34 18 L49 29 L64 21 L81 28 L94 18"
-];
-
-const nodePoints = [
-  [18, 42],
-  [29, 34],
-  [41, 40],
-  [54, 29],
-  [67, 38],
-  [82, 31],
-  [17, 76],
-  [31, 82],
-  [46, 72],
-  [62, 79],
-  [79, 69],
-  [22, 22],
-  [49, 29],
-  [64, 21],
-  [81, 28]
-];
-
-const dataBeams = Array.from({ length: 8 }, (_, index) => ({
-  id: index,
-  left: `${6 + index * 13}%`,
-  delay: index * 0.72,
-  duration: 8 + (index % 4)
-}));
-
 export function AnimatedBackground() {
-  const { pointerX, pointerY, normalizedX, normalizedY, isActive } = usePointerParallax(1);
-  const smoothX = useSpring(normalizedX, { stiffness: 42, damping: 28, mass: 0.8 });
-  const smoothY = useSpring(normalizedY, { stiffness: 42, damping: 28, mass: 0.8 });
-  const glow = useMotionTemplate`radial-gradient(560px circle at ${pointerX}px ${pointerY}px, rgba(125,211,252,0.15), rgba(52,211,153,0.07) 30%, rgba(244,114,182,0.05) 48%, transparent 72%)`;
-  const gridX = useTransform(smoothX, (value) => value * 10);
-  const gridY = useTransform(smoothY, (value) => value * 8);
-  const networkX = useTransform(smoothX, (value) => value * 16);
-  const networkY = useTransform(smoothY, (value) => value * 10);
-  const nearX = useTransform(smoothX, (value) => value * -18);
-  const nearY = useTransform(smoothY, (value) => value * -13);
-  const midX = useTransform(smoothX, (value) => value * -10);
-  const midY = useTransform(smoothY, (value) => value * -7);
-  const farX = useTransform(smoothX, (value) => value * -4);
-  const farY = useTransform(smoothY, (value) => value * -3);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const { theme } = useTheme();
+  const themeRef = useRef(theme);
+  const reducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const contourY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [0, -140]);
 
-  const layerTransforms = [
-    { x: farX, y: farY },
-    { x: midX, y: midY },
-    { x: nearX, y: nearY }
-  ];
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
+
+  // Calm, lightweight floating neural-data mesh (easy on the eyes, gently alive)
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || reducedMotion) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let nodes: NodePoint[] = [];
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    const initNodes = (w: number, h: number) => {
+      const count = Math.min(46, Math.max(22, Math.floor((w * h) / 36000)));
+      nodes = Array.from({ length: count }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.24,
+        vy: (Math.random() - 0.5) * 0.24,
+        r: idx % 6 === 0 ? 2 : 1.3,
+        warm: idx % 5 === 0
+      }));
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      initNodes(width, height);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    };
+
+    const onPointerLeave = () => {
+      pointer.active = false;
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onPointerLeave);
+
+    let rafId = 0;
+    const linkDist = 155;
+    const linkDistSq = linkDist * linkDist;
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+      const isLight = themeRef.current === "light";
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += n.vx;
+        n.y += n.vy;
+
+        if (n.x < -20) n.x = width + 20;
+        if (n.x > width + 20) n.x = -20;
+        if (n.y < -20) n.y = height + 20;
+        if (n.y > height + 20) n.y = -20;
+
+        // Subtle calm node drift away from cursor
+        if (pointer.active) {
+          const dx = n.x - pointer.x;
+          const dy = n.y - pointer.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 19000 && d2 > 1) {
+            const d = Math.sqrt(d2);
+            n.x += (dx / d) * 0.35;
+            n.y += (dy / d) * 0.35;
+          }
+        }
+      }
+
+      // Draw ultra-subtle data links
+      ctx.lineWidth = 0.85;
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < linkDistSq) {
+            const alpha = (1 - Math.sqrt(d2) / linkDist) * (isLight ? 0.12 : 0.14);
+            ctx.strokeStyle =
+              a.warm || b.warm
+                ? `rgba(249, 115, 22, ${alpha * 0.72})`
+                : `rgba(94, 234, 212, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Draw crisp calm nodes
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        ctx.fillStyle = n.warm
+          ? isLight
+            ? "rgba(234, 88, 12, 0.35)"
+            : "rgba(251, 146, 60, 0.42)"
+          : isLight
+            ? "rgba(13, 148, 136, 0.3)"
+            : "rgba(94, 234, 212, 0.38)";
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    rafId = window.requestAnimationFrame(render);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.documentElement.removeEventListener("pointerleave", onPointerLeave);
+    };
+  }, [reducedMotion]);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#030511]">
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#030511_0%,#07101f_44%,#030511_100%)]" />
-      <div className="absolute inset-0 opacity-80 [background:linear-gradient(125deg,rgba(125,211,252,0.12)_0%,transparent_28%,rgba(52,211,153,0.075)_47%,transparent_66%,rgba(244,114,182,0.105)_100%)]" />
-      <div className="soft-aurora absolute inset-[-26%] opacity-70 blur-3xl [background:conic-gradient(from_120deg_at_48%_42%,rgba(125,211,252,0.14)_0deg,rgba(52,211,153,0.1)_72deg,rgba(251,191,36,0.09)_142deg,rgba(244,114,182,0.11)_214deg,rgba(96,165,250,0.12)_292deg,rgba(125,211,252,0.14)_360deg)]" />
-      <div className="breathing-light absolute inset-x-0 top-0 h-[46rem] bg-[linear-gradient(100deg,transparent,rgba(125,211,252,0.09)_24%,rgba(52,211,153,0.06)_48%,rgba(244,114,182,0.08)_72%,transparent)] blur-3xl" />
-      <motion.div
-        className="absolute inset-[-4rem] bg-[linear-gradient(rgba(186,230,253,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(167,243,208,0.026)_1px,transparent_1px)] bg-[size:88px_88px] opacity-60 [mask-image:radial-gradient(circle_at_center,black,transparent_78%)]"
-        style={{ x: gridX, y: gridY }}
-      />
-      <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0%,transparent_38%,rgba(125,211,252,0.045)_40%,rgba(52,211,153,0.035)_41%,transparent_43%,transparent_100%)] bg-[length:280px_280px] opacity-75" />
-      <div className="absolute inset-0 bg-[linear-gradient(155deg,transparent_0%,transparent_51%,rgba(251,191,36,0.028)_52%,transparent_54%,transparent_100%)] bg-[length:340px_340px] opacity-60" />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      {/* Ultra-clean, airy top light falloff — zero muddy fog */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_68%_38%_at_50%_0%,rgba(20,184,166,0.065),transparent_68%)]" />
+      <div className="studio-grid absolute inset-0" />
 
-      <motion.div
-        className="absolute inset-0 mix-blend-screen"
-        style={{ background: glow }}
-        animate={{ opacity: isActive ? 1 : 0.32 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-      />
-
+      {/* Delicate scroll-parallaxed topographic contour lines */}
       <motion.svg
-        className="absolute inset-0 h-full w-full opacity-70"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-        style={{ x: networkX, y: networkY }}
+        style={{ y: contourY }}
+        viewBox="0 0 1440 1100"
+        fill="none"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute -inset-y-24 inset-x-0 h-[calc(100%+12rem)] w-full opacity-[0.075]"
       >
-        <defs>
-          <linearGradient id="bg-network-line" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="rgba(244,114,182,0)" />
-            <stop offset="38%" stopColor="rgba(125,211,252,0.38)" />
-            <stop offset="66%" stopColor="rgba(52,211,153,0.26)" />
-            <stop offset="100%" stopColor="rgba(251,191,36,0)" />
-          </linearGradient>
-        </defs>
-        {networkPaths.map((path, index) => (
-          <motion.path
-            key={path}
-            d={path}
-            fill="none"
-            stroke="url(#bg-network-line)"
-            strokeWidth="0.11"
-            strokeLinecap="round"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: [0, 1, 1], opacity: [0, 0.56, 0.22] }}
-            transition={{
-              duration: 8.2 + index * 1.2,
-              delay: index * 0.55,
-              repeat: Infinity,
-              repeatType: "mirror",
-              ease: "easeInOut"
-            }}
-          />
-        ))}
-        {nodePoints.map(([cx, cy], index) => (
-          <motion.circle
-            key={`${cx}-${cy}`}
-            cx={cx}
-            cy={cy}
-            r="0.2"
-            fill={index % 3 === 0 ? "rgba(167,243,208,0.72)" : "rgba(186,230,253,0.74)"}
-            animate={{ opacity: [0.18, 0.72, 0.24], scale: [0.8, 1.35, 0.9] }}
-            transition={{
-              duration: 4.6 + (index % 5),
-              delay: index * 0.13,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
-          />
-        ))}
+        <path
+          d="M-120 180 C 220 40, 480 310, 820 170 C 1080 60, 1300 240, 1580 120"
+          stroke="rgb(var(--accent-teal-soft-rgb))"
+          strokeWidth="1.1"
+        />
+        <path
+          d="M-90 520 C 260 390, 520 670, 880 510 C 1140 395, 1340 560, 1560 460"
+          stroke="rgb(var(--hairline-rgb))"
+          strokeWidth="1"
+        />
+        <path
+          d="M-110 860 C 240 720, 580 980, 960 820 C 1220 710, 1380 860, 1580 760"
+          stroke="rgb(var(--accent-warm-soft-rgb))"
+          strokeWidth="1"
+        />
       </motion.svg>
 
-      {dataBeams.map((beam) => (
-        <motion.span
-          key={beam.id}
-          className="absolute top-[-22rem] h-[44rem] w-px rotate-[24deg] bg-gradient-to-b from-transparent via-sky-100/[0.16] to-transparent"
-          style={{ left: beam.left }}
-          animate={{ y: ["-18%", "126%"], opacity: [0, 0.65, 0] }}
-          transition={{
-            duration: beam.duration,
-            delay: beam.delay,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-      ))}
-
-      {particleLayers.map((layer, layerIndex) => (
-        <motion.div
-          key={layer.depth}
-          className={`absolute inset-0 ${layer.className}`}
-          style={layerTransforms[layerIndex]}
-        >
-          {layer.particles.map((particle) => (
-            <motion.span
-              key={particle.id}
-              className="absolute rounded-full"
-              style={{
-                left: particle.left,
-                top: particle.top,
-                width: particle.size,
-                height: particle.size,
-                opacity: particle.opacity,
-                backgroundColor: particle.color,
-                boxShadow: particle.shadow
-              }}
-              animate={{
-                opacity: [particle.opacity * 0.45, particle.opacity, particle.opacity * 0.58],
-                scale: [0.86, 1.2, 0.92]
-              }}
-              transition={{
-                duration: particle.duration,
-                delay: particle.delay,
-                repeat: Infinity,
-                ease: "easeInOut"
-              }}
-            />
-          ))}
-        </motion.div>
-      ))}
-
-      <div className="absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#030511] via-[#030511]/80 to-transparent" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(3,5,17,0.12)_55%,rgba(3,5,17,0.78)_100%)]" />
+      {/* Calm live neural-data constellation */}
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     </div>
   );
 }

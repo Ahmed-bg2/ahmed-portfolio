@@ -1,97 +1,60 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, BookOpen, Check, Code2, ExternalLink, GraduationCap, LayoutDashboard } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Code2,
+  Cpu,
+  ExternalLink,
+  Globe,
+  GraduationCap,
+  LayoutDashboard,
+  Lock,
+  MessageSquare
+} from "lucide-react";
+import { ArselaWorkflowDiagram } from "@/components/projects/arsela-workflow-diagram";
 import { KiaJourneyShowcase } from "@/components/projects/kia-journey-showcase";
-import { AnimatedBackground } from "@/components/ui/animated-background";
+import { ZoomableImage } from "@/components/ui/image-lightbox";
+import { ReflectiveCard } from "@/components/ui/reflective-card";
 import { getProjectBySlug, projects } from "@/lib/portfolio";
 
 type ProjectPageProps = {
-  params: Promise<{
-    slug: string;
-  }>;
+  params: Promise<{ slug: string }>;
 };
-
-type CaseStudyCard = {
-  title: string;
-  description: string;
-};
-
-const fixiTechCaseStudy: CaseStudyCard[] = [
-  {
-    title: "Problem",
-    description:
-      "Repair shops often manage customers, devices, payments, and interventions manually, which creates delays and poor visibility."
-  },
-  {
-    title: "Solution",
-    description:
-      "FixiTechPRO centralizes repair workflows, point of sale, inventory, customers, and analytics in one modern ERP platform."
-  },
-  {
-    title: "Impact",
-    description:
-      "The platform helps teams track operations faster, structure business data, and make better daily decisions."
-  }
-];
-
-const fixiTechGallery = [
-  {
-    title: "Operations Dashboard",
-    description: "A clear operational cockpit for repair activity, customer flow, and daily workflow visibility.",
-    src: "/projects/fixitechpro/dashboard.png"
-  },
-  {
-    title: "Point of Sale",
-    description: "A focused checkout workspace for services, products, payments, and commercial operations.",
-    src: "/projects/fixitechpro/point-of-sale.png"
-  },
-  {
-    title: "Advanced Analytics",
-    description: "AI-oriented indicators that help managers read performance, alerts, and business health faster.",
-    src: "/projects/fixitechpro/analytics.png"
-  },
-  {
-    title: "Landing Page",
-    description: "A product-facing page presenting the ERP value proposition for repair-center clients.",
-    src: "/projects/fixitechpro/landing.png"
-  }
-];
 
 const schoolProModules = [
   {
     title: "Administrator Dashboard",
     description:
-      "Central workspace for managing school operations, academic records, and administrative data.",
+      "Central workspace for managing students, classes, subjects, schedules, grades, and attendance reports.",
     icon: LayoutDashboard,
     image: "/projects/SchoolPro/dashbord-admin.png",
     features: [
-      "Student management",
-      "Class management",
-      "Subject management",
-      "Grades and reports",
-      "Attendance tracking"
+      "Student enrollment & records",
+      "Classes & academic levels",
+      "Subjects & teacher assignment",
+      "Grade entry & pass/fail charts",
+      "Attendance & report cards"
     ]
   },
   {
     title: "Student Portal",
     description:
-      "Dedicated student space for accessing academic information and tracking personal progress.",
+      "Role-gated student interface giving direct access to personal grades, attendance, and academic progress.",
     icon: GraduationCap,
     image: "/projects/SchoolPro/dashbord-etd.png",
     features: [
-      "View grades",
-      "View attendance",
-      "Access academic information",
-      "Track academic progress"
+      "Personal grade averages",
+      "Attendance tracking",
+      "Course & schedule access",
+      "Real-time academic visibility"
     ]
   }
 ];
 
 export function generateStaticParams() {
-  return projects.map((project) => ({
-    slug: project.slug
-  }));
+  return projects.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({ params }: ProjectPageProps) {
@@ -99,14 +62,17 @@ export async function generateMetadata({ params }: ProjectPageProps) {
   const project = getProjectBySlug(slug);
 
   if (!project) {
-    return {
-      title: "Project not found"
-    };
+    return { title: "Project not found" };
   }
 
   return {
-    title: `${project.name} | Ahmed Ben Elghali`,
-    description: project.description
+    title: project.name,
+    description: project.description,
+    openGraph: {
+      title: `${project.name} | Ahmed Ben Elghali`,
+      description: project.description,
+      images: project.previewImage ? [{ url: project.previewImage }] : undefined
+    }
   };
 }
 
@@ -118,344 +84,376 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     notFound();
   }
 
+  const index = projects.findIndex((item) => item.slug === project.slug);
+  const nextProject = projects[(index + 1) % projects.length];
   const isFixiTech = project.slug === "fixitechpro";
   const isSchoolPro = project.slug === "schoolpro";
   const isKia = project.slug === "kia-appointment-booking-system";
-  const featuredImage = project.previewImage ?? project.gallery[0]?.src;
-  const gallery = isFixiTech ? fixiTechGallery : project.gallery.filter((item) => item.src);
-  const kiaWorkflow = gallery;
-  const caseStudyCards = isFixiTech
-    ? fixiTechCaseStudy
-    : project.details.map((detail, index) => ({
-        title: ["Problem", "Solution", "Impact"][index] ?? "Detail",
-        description: detail
-      }));
+  const isArsela = project.slug === "arsela-ai-reception-assistant";
+
+  const inquiryHref = isFixiTech
+    ? "/?topic=FixiTechPRO+Demo#contact"
+    : "/?topic=Collaboration#contact";
+
+  const heroGalleryMatch = project.gallery.find((item) => item.src === project.previewImage);
+  const remainingGallery = project.gallery.filter((item) => item.src !== project.previewImage);
+
+  const engineeringBreakdown = [
+    { label: "01 / Problem", title: "The bottleneck", body: project.problem },
+    { label: "02 / Solution", title: "What was built", body: project.solution },
+    { label: "03 / Architecture", title: "Under the hood", body: project.architecture },
+    { label: "04 / Outcome", title: "Impact & status", body: project.outcome }
+  ];
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-ink text-white">
-      <AnimatedBackground />
-      <section className="section-shell relative z-10 pb-10 pt-24 sm:pb-14 sm:pt-28">
-        <Link
-          href="/#projects"
-          className="inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-sm text-slate-300 transition hover:border-cyan-200/35 hover:text-cyan-100"
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Back to projects
-        </Link>
+    <main className="pb-20 pt-24 sm:pb-28 sm:pt-28">
+      <div className="section-shell space-y-12 sm:space-y-16">
+        <div>
+          <Link
+            href="/#projects"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-hairline/20 bg-surface/80 px-4 text-sm font-medium text-ink-secondary transition hover:border-accent-soft/50 hover:text-ink"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            All projects
+          </Link>
 
-        <section className="mt-10 grid gap-8 lg:grid-cols-[0.88fr_1.12fr] lg:items-center">
-          <div>
-            <div className="mb-5 flex flex-wrap gap-3">
-              <span className="rounded-full border border-emerald-300/[0.18] bg-emerald-300/[0.08] px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100">
-                {project.status}
-              </span>
-              <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 text-xs font-semibold text-slate-300">
-                {project.year}
-              </span>
+          <header className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="eyebrow-label">Case Study / 0{index + 1}</span>
+                <span className="meta-pill">{project.status}</span>
+                <span className="meta-pill">{project.year}</span>
+                {project.multilingual && (
+                  <span className="meta-pill">
+                    <Globe className="h-3 w-3 text-tealx-soft" aria-hidden="true" />
+                    {project.multilingual}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="mt-4 font-display text-4xl font-bold tracking-[-0.035em] text-ink sm:text-5xl lg:text-6xl">
+                {project.name}
+              </h1>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-secondary sm:text-lg">
+                {project.longDescription}
+              </p>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {project.technologies.map((tech) => (
+                  <span key={tech} className="meta-pill">
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            <h1 className="text-balance text-5xl font-semibold tracking-tight text-white sm:text-7xl">
-              {project.name}
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-              {project.longDescription}
-            </p>
-
-            <div className="mt-8 flex flex-wrap gap-2">
-              {project.technologies.map((technology) => (
-                <span
-                  key={technology}
-                  className="rounded-full border border-cyan-200/[0.16] bg-cyan-200/[0.07] px-3 py-1 text-xs font-medium text-cyan-50"
+            <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
                 >
-                  {technology}
+                  Open live product
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              )}
+              {project.repoUrl ? (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                >
+                  <Code2 className="h-4 w-4" aria-hidden="true" />
+                  Source code
+                </a>
+              ) : (
+                <Link href={inquiryHref} className="btn-primary">
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  {isFixiTech ? "Request a live demo" : "Request walkthrough"}
+                </Link>
+              )}
+              {project.repoVisibility === "private" && (
+                <span className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-hairline/20 bg-surface px-4 font-mono text-xs text-ink-muted">
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  Private repository
                 </span>
-              ))}
+              )}
             </div>
+          </header>
 
-            <div className="mt-9 flex flex-wrap gap-3">
-              <CaseStudyButton
-                href={isKia ? "#kia-workflow" : "#featured-preview"}
-                icon={ExternalLink}
-                label={isKia ? "View workflow" : "View project"}
-                primary
-              />
-              <CaseStudyButton href="https://github.com/Ahmed-bg2" icon={Code2} label="Source code" external />
-              <CaseStudyButton
-                href={isKia ? "#kia-features" : "#case-study"}
-                icon={BookOpen}
-                label={isKia ? "Features" : "Case study"}
-              />
+          <dl className="mt-8 grid gap-4 border-y border-hairline/15 py-5 sm:grid-cols-3">
+            <div>
+              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
+                My Role
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-ink">{project.role}</dd>
             </div>
-          </div>
+            <div>
+              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
+                Category
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-ink">{project.category}</dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-ink-muted">
+                Timeline
+              </dt>
+              <dd className="mt-1 text-sm font-medium text-ink">{project.year}</dd>
+            </div>
+          </dl>
+        </div>
 
-          <FeaturedScreenshot
-            id="featured-preview"
-            title={project.gallery[0]?.title ?? project.name}
-            description={project.gallery[0]?.description ?? project.description}
-            src={featuredImage}
-            variant={isSchoolPro || isKia ? "saas" : "default"}
-          />
+        {/* Hero Visual */}
+        <section aria-label="Project showcase">
+          {project.coverType === "diagram" ? (
+            <ArselaWorkflowDiagram />
+          ) : (
+            project.previewImage && (
+              <ReflectiveCard interactive={false} className="rounded-3xl">
+                <div className="flex items-center justify-between border-b border-hairline/15 bg-surface px-4 py-3">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-accent/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-tealx/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-hairline/30" />
+                  </div>
+                  <span className="font-mono text-xs text-ink-muted">
+                    {heroGalleryMatch?.title ?? project.name}
+                  </span>
+                  <span className="font-mono text-[0.68rem] text-accent-soft">Click to zoom</span>
+                </div>
+                <div className="bg-chrome/80 p-3 sm:p-5">
+                  <ZoomableImage
+                    src={project.previewImage}
+                    alt={heroGalleryMatch?.title ?? project.name}
+                    caption={heroGalleryMatch?.description ?? project.description}
+                    width={isFixiTech ? 1280 : 1919}
+                    height={isFixiTech ? 720 : 929}
+                    priority
+                    className="rounded-xl border border-hairline/20 object-contain"
+                  />
+                </div>
+                {heroGalleryMatch && (
+                  <div className="border-t border-hairline/15 px-5 py-4 sm:px-6">
+                    <p className="font-display text-sm font-semibold text-ink">
+                      {heroGalleryMatch.title}
+                    </p>
+                    <p className="mt-1 text-sm text-ink-secondary">
+                      {heroGalleryMatch.description}
+                    </p>
+                  </div>
+                )}
+              </ReflectiveCard>
+            )
+          )}
         </section>
 
-        {isSchoolPro ? (
-          <section className="mt-10 sm:mt-12" aria-labelledby="platform-modules-title">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-100/70">
-                Role-Based Platform
-              </p>
-              <h2 id="platform-modules-title" className="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Platform Modules
-              </h2>
-              <p className="mt-3 text-sm leading-7 text-slate-300 sm:text-base">
-                SchoolPro separates administrative control from student access, making the platform clear for each user role.
-              </p>
-            </div>
+        {/* Engineering Case Study Breakdown */}
+        <section id="case-study" aria-labelledby="case-study-title">
+          <p className="eyebrow-label">Engineering Breakdown</p>
+          <h2
+            id="case-study-title"
+            className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
+          >
+            How it was designed and shipped
+          </h2>
 
-            <div className="mt-5 grid items-stretch gap-4 lg:grid-cols-2">
-              {schoolProModules.map((module) => (
-                <PlatformModuleCard key={module.title} {...module} />
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {engineeringBreakdown.map((item) => (
+              <ReflectiveCard key={item.label} className="rounded-2xl p-6">
+                <span className="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-tealx-soft">
+                  {item.label}
+                </span>
+                <h3 className="mt-2 font-display text-lg font-semibold text-ink">{item.title}</h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">{item.body}</p>
+              </ReflectiveCard>
+            ))}
+          </div>
+        </section>
+
+        {/* ARSELA Workflow Step Details */}
+        {isArsela && project.workflowSteps && (
+          <section aria-labelledby="arsela-steps-title">
+            <p className="eyebrow-label">Automation Pipeline</p>
+            <h2
+              id="arsela-steps-title"
+              className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
+            >
+              Inside the n8n workflow
+            </h2>
+            <ol className="mt-6 grid gap-4 sm:grid-cols-2">
+              {project.workflowSteps.map((node) => (
+                <li key={node.step}>
+                  <ReflectiveCard className="h-full rounded-2xl p-6">
+                    <span className="font-mono text-xs text-accent-soft">Step {node.step}</span>
+                    <h3 className="mt-2 font-display text-lg font-semibold text-ink">
+                      {node.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-secondary">{node.detail}</p>
+                  </ReflectiveCard>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+
+        {/* FixiTechPRO AI Center Spotlight */}
+        {project.aiCenter && (
+          <ReflectiveCard interactive={false} className="rounded-3xl p-6 sm:p-8">
+            <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+              <div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[0.72rem] uppercase tracking-[0.16em] text-accent-soft">
+                  <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
+                  Intelligence Engine
+                </span>
+                <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl">
+                  {project.aiCenter.title}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
+                  {project.aiCenter.description}
+                </p>
+                <ul className="mt-5 space-y-2.5">
+                  {project.aiCenter.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-ink"
+                    >
+                      <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-tealx/15 text-tealx-soft">
+                        <Check className="h-3 w-3" aria-hidden="true" />
+                      </span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="overflow-hidden rounded-2xl border border-hairline/20 bg-chrome/80 p-2.5">
+                <ZoomableImage
+                  src={project.aiCenter.image}
+                  alt={project.aiCenter.title}
+                  caption="AI-driven operational health score, stock intelligence, and strategic recommendations"
+                  width={isFixiTech ? 1280 : 1909}
+                  height={isFixiTech ? 720 : 926}
+                  className="rounded-xl object-contain"
+                />
+              </div>
+            </div>
+          </ReflectiveCard>
+        )}
+
+        {/* Project-Specific Module / Gallery Views */}
+        {isSchoolPro ? (
+          <section aria-labelledby="schoolpro-modules-title">
+            <p className="eyebrow-label">Role-Based Modules</p>
+            <h2
+              id="schoolpro-modules-title"
+              className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
+            >
+              Dedicated interfaces for admins &amp; students
+            </h2>
+
+            <div className="mt-6 grid gap-5 lg:grid-cols-2">
+              {schoolProModules.map((mod) => (
+                <ReflectiveCard key={mod.title} className="flex flex-col rounded-2xl p-5 sm:p-6">
+                  <div className="flex items-start gap-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-tealx-soft/30 bg-tealx/15 text-tealx-soft">
+                      <mod.icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-lg font-semibold text-ink">{mod.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+                        {mod.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 overflow-hidden rounded-xl border border-hairline/20 bg-chrome/80 p-2">
+                    <ZoomableImage
+                      src={mod.image}
+                      alt={mod.title}
+                      caption={mod.description}
+                      width={1915}
+                      height={932}
+                      className="rounded-lg object-contain"
+                    />
+                  </div>
+
+                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {mod.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-center gap-2 rounded-xl border border-hairline/15 bg-surface-elevated/60 px-3 py-2 text-xs text-ink-secondary"
+                      >
+                        <Check className="h-3.5 w-3.5 shrink-0 text-tealx-soft" aria-hidden="true" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </ReflectiveCard>
               ))}
             </div>
           </section>
         ) : isKia ? (
-          <KiaJourneyShowcase screenshots={kiaWorkflow} />
-        ) : (
-          <section className="mt-12" aria-labelledby="gallery-title">
-            <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-100/70">
-                  Product Screens
-                </p>
-                <h2 id="gallery-title" className="mt-2 text-3xl font-semibold tracking-tight text-white">
-                  Clear views of the SaaS workflow
-                </h2>
-              </div>
-            </div>
+          <KiaJourneyShowcase screenshots={project.gallery} />
+        ) : remainingGallery.length > 0 ? (
+          <section aria-labelledby="gallery-title">
+            <p className="eyebrow-label">Additional Screens</p>
+            <h2
+              id="gallery-title"
+              className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
+            >
+              More views of the product
+            </h2>
 
-            <div className="grid gap-5 pb-4 sm:flex sm:overflow-x-auto sm:[scrollbar-color:rgba(103,232,249,0.35)_transparent]">
-              {gallery.map((item) => (
-                <ScreenshotCard
-                  key={item.title}
-                  title={item.title}
-                  description={item.description}
-                  src={item.src}
-                />
+            <div className="mt-6 grid gap-5 md:grid-cols-2">
+              {remainingGallery.map((item) => (
+                <ReflectiveCard key={item.title} className="flex flex-col rounded-2xl">
+                  <div className="border-b border-hairline/15 bg-chrome/80 p-3">
+                    <div className="overflow-hidden rounded-xl border border-hairline/20 bg-canvas">
+                      <ZoomableImage
+                        src={item.src}
+                        alt={item.title}
+                        caption={item.description}
+                        width={isFixiTech ? 1280 : 1919}
+                        height={isFixiTech ? 720 : 927}
+                        className="aspect-[16/9] object-cover object-top"
+                      />
+                    </div>
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-display text-base font-semibold text-ink">{item.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                      {item.description}
+                    </p>
+                  </div>
+                </ReflectiveCard>
               ))}
             </div>
           </section>
-        )}
+        ) : null}
 
-        {!isKia && (
-          <section id="case-study" className="mt-12 grid gap-4 md:grid-cols-3">
-            {caseStudyCards.slice(0, 3).map((item) => (
-              <article
-                key={item.title}
-                className="rounded-2xl border border-white/[0.08] bg-slate-950/48 p-6 backdrop-blur-xl transition duration-300 hover:border-cyan-200/25 hover:bg-cyan-100/[0.045]"
-              >
-                <h2 className="text-xl font-semibold text-white">{item.title}</h2>
-                <p className="mt-4 text-sm leading-7 text-slate-300">{item.description}</p>
-              </article>
-            ))}
-          </section>
-        )}
-
-        {project.aiCenter && (
-          <section className="mt-12 overflow-hidden rounded-3xl border border-cyan-200/[0.12] bg-slate-950/50 p-5 backdrop-blur-xl sm:p-7">
-            <div className="grid gap-7 lg:grid-cols-[0.72fr_1.28fr] lg:items-center">
+        {/* Next Project Navigation */}
+        <div className="border-t border-hairline/15 pt-8">
+          <Link href={`/projects/${nextProject.slug}`} className="group block">
+            <ReflectiveCard className="flex items-center justify-between gap-4 rounded-2xl p-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.26em] text-cyan-100/70">
-                  Intelligence Engine
+                <p className="font-mono text-xs uppercase tracking-[0.16em] text-ink-muted">
+                  Next case study
                 </p>
-                <h2 className="mt-4 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                  {project.aiCenter.title}
-                </h2>
-                <p className="mt-5 text-sm leading-7 text-slate-300 sm:text-base">
-                  {project.aiCenter.description}
+                <p className="mt-1 font-display text-2xl font-semibold tracking-[-0.025em] text-ink group-hover:text-accent-soft sm:text-3xl">
+                  {nextProject.name}
                 </p>
+                <p className="mt-1 text-sm text-ink-secondary">{nextProject.category}</p>
               </div>
-
-              <div className="max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03] p-2">
-                <Image
-                  src={project.aiCenter.image}
-                  alt={project.aiCenter.title}
-                  width={1500}
-                  height={900}
-                  className="h-auto w-full max-w-full rounded-xl object-contain object-center brightness-110 contrast-[1.04]"
-                />
-              </div>
-            </div>
-          </section>
-        )}
-      </section>
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-hairline/25 bg-surface-elevated text-ink transition group-hover:border-accent-soft/60 group-hover:bg-accent/15 group-hover:text-accent-soft">
+                <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </ReflectiveCard>
+          </Link>
+        </div>
+      </div>
     </main>
-  );
-}
-
-function CaseStudyButton({
-  href,
-  icon: Icon,
-  label,
-  primary = false,
-  external = false
-}: {
-  href: string;
-  icon: typeof ArrowUpRight;
-  label: string;
-  primary?: boolean;
-  external?: boolean;
-}) {
-  const className = primary
-    ? "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-cyan-200 via-sky-300 to-fuchsia-300 px-5 text-sm font-semibold text-slate-950 transition duration-300 hover:scale-[1.02] hover:brightness-110 sm:w-auto"
-    : "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-5 text-sm font-medium text-slate-200 transition duration-300 hover:scale-[1.02] hover:border-cyan-200/35 hover:bg-cyan-200/[0.08] hover:text-cyan-50 sm:w-auto";
-
-  return (
-    <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className={className}>
-      <Icon className="h-4 w-4" aria-hidden="true" />
-      {label}
-    </a>
-  );
-}
-
-function FeaturedScreenshot({
-  id,
-  title,
-  description,
-  src,
-  variant = "default"
-}: {
-  id: string;
-  title: string;
-  description: string;
-  src?: string;
-  variant?: "default" | "saas";
-}) {
-  const isSaas = variant === "saas";
-
-  return (
-    <article
-      id={id}
-      className={
-        isSaas
-          ? "max-w-full overflow-hidden rounded-[1.75rem] border border-cyan-100/20 bg-slate-950/30 p-2.5 shadow-[0_0_80px_rgba(34,211,238,0.16)] backdrop-blur-xl"
-          : "max-w-full overflow-hidden rounded-3xl border border-cyan-200/[0.16] bg-slate-950/45 p-3 shadow-[0_0_70px_rgba(34,211,238,0.12)] backdrop-blur-xl"
-      }
-    >
-      <div
-        className={
-          isSaas
-            ? "grid max-w-full place-items-center overflow-hidden rounded-[1.35rem] border border-white/15 bg-slate-900/80 p-1.5"
-            : "grid max-w-full place-items-center overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.035] p-2"
-        }
-      >
-        {src ? (
-          <Image
-            src={src}
-            alt={title}
-            width={1700}
-            height={1050}
-            priority
-            className={
-              isSaas
-                ? "h-auto w-full max-w-full rounded-2xl object-contain object-center brightness-125 contrast-110 saturate-110 transition duration-500 sm:aspect-[1915/932]"
-                : "h-auto w-full max-w-full rounded-xl object-contain object-center brightness-110 contrast-[1.04] transition duration-500 sm:aspect-[16/10]"
-            }
-          />
-        ) : (
-          <div className="aspect-[16/10] rounded-xl bg-cyan-100/[0.06]" />
-        )}
-      </div>
-      <div className="px-2 pb-2 pt-4">
-        <h2 className="text-lg font-semibold text-white">{title}</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-300">{description}</p>
-      </div>
-    </article>
-  );
-}
-
-function PlatformModuleCard({
-  title,
-  description,
-  icon: Icon,
-  image,
-  features
-}: {
-  title: string;
-  description: string;
-  icon: typeof LayoutDashboard;
-  image?: string;
-  features: string[];
-}) {
-  return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.09] bg-slate-950/48 p-4 shadow-[0_0_55px_rgba(124,58,237,0.08)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyan-200/25 hover:bg-cyan-100/[0.04] sm:p-5">
-      <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-100/20 bg-cyan-100/[0.08] text-cyan-100 shadow-[0_0_28px_rgba(34,211,238,0.12)]">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </div>
-        <div>
-          <h3 className="text-xl font-semibold tracking-tight text-white">{title}</h3>
-          <p className="mt-2 text-sm leading-6 text-slate-300">{description}</p>
-        </div>
-      </div>
-
-      <div className="mt-4 max-w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-slate-900/80 p-1.5">
-        {image ? (
-          <div className="grid max-w-full place-items-center overflow-hidden rounded-xl bg-white">
-            <Image
-              src={image}
-              alt={title}
-              width={1915}
-              height={932}
-              sizes="(min-width: 1024px) 44vw, 100vw"
-              className="h-auto w-full max-w-full rounded-xl object-contain object-center brightness-125 contrast-110 saturate-110 transition duration-500 sm:aspect-[1915/932]"
-            />
-          </div>
-        ) : (
-          <div className="aspect-[1915/932] rounded-xl bg-cyan-100/[0.06]" />
-        )}
-      </div>
-
-      <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2 xl:grid-cols-3">
-        {features.map((feature) => (
-          <div key={feature} className="flex min-h-9 items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.035] px-2.5 py-1.5 text-sm text-slate-200">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cyan-200/15 text-cyan-100">
-              <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            </span>
-            <span className="leading-5">{feature}</span>
-          </div>
-        ))}
-      </div>
-    </article>
-  );
-}
-
-function ScreenshotCard({
-  title,
-  description,
-  src
-}: {
-  title: string;
-  description?: string;
-  src?: string;
-}) {
-  return (
-    <article className="group w-full min-w-0 flex-1 rounded-2xl border border-white/[0.08] bg-slate-950/45 p-3 backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyan-200/30 hover:shadow-[0_0_42px_rgba(34,211,238,0.13)] sm:min-w-[25rem] lg:min-w-[18rem]">
-      <div className="grid max-w-full place-items-center overflow-hidden rounded-xl border border-white/[0.08] bg-white/[0.035]">
-        {src ? (
-          <Image
-            src={src}
-            alt={title}
-            width={1200}
-            height={760}
-            className="h-auto w-full max-w-full rounded-xl object-contain object-center brightness-110 contrast-[1.04] transition duration-500 sm:aspect-[16/10]"
-          />
-        ) : (
-          <div className="h-56 bg-cyan-100/[0.06]" />
-        )}
-      </div>
-      <div className="px-1 pb-1 pt-4">
-        <h3 className="text-base font-semibold text-white">{title}</h3>
-        {description && <p className="mt-2 text-sm leading-6 text-slate-300">{description}</p>}
-      </div>
-    </article>
   );
 }

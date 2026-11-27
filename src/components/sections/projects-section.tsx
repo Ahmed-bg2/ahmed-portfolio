@@ -1,323 +1,310 @@
 "use client";
 
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  BookOpen,
-  CalendarCheck,
-  GraduationCap,
-  Layers3,
-  LayoutDashboard,
-  Users
-} from "lucide-react";
-import { motion } from "framer-motion";
+import { ArrowUpRight, Camera, ExternalLink, Globe, Workflow } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArselaWorkflowDiagram } from "@/components/projects/arsela-workflow-diagram";
+import { ReflectiveCard } from "@/components/ui/reflective-card";
+import { Section } from "@/components/ui/section";
 import { projects } from "@/lib/portfolio";
 import type { Project } from "@/lib/portfolio";
-import { Section } from "@/components/ui/section";
-
-const featuredStats = ["SaaS ERP", "AI Center", "GSM & PC Repair", "Used by clients"];
 
 export function ProjectsSection() {
+  const featured = projects.find((project) => project.featured) ?? projects[0];
+  const secondary = projects.filter((project) => project.slug !== featured.slug);
+
   return (
     <Section
       id="projects"
-      title="Projects"
+      eyebrow="01 / Selected Work"
+      title="Projects built for real needs."
+      description="B2B SaaS products, AI automation workflows, and web platforms — shown with real interfaces and clear architecture."
     >
-      <div className="project-card-shell grid w-full max-w-full min-w-0 gap-5 overflow-hidden lg:grid-cols-6">
-        {projects.map((project, index) => (
-          project.featured ? (
-            <FeaturedProjectCard key={project.name} project={project} index={index} />
-          ) : (
-            <ProjectCard key={project.name} project={project} index={index} />
-          )
-        ))}
+      <div className="space-y-6">
+        <FeaturedProjectCard project={featured} />
+
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {secondary.map((project, index) => (
+            <SecondaryProjectCard key={project.slug} project={project} index={index} />
+          ))}
+        </div>
       </div>
     </Section>
   );
 }
 
-function FeaturedProjectCard({ project, index }: { project: Project; index: number }) {
-  const imageSrc = project.previewImage ?? project.gallery[0]?.src;
+function FeaturedProjectCard({ project }: { project: Project }) {
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
-  return (
-    <motion.article
-      className="project-card-shell group w-full max-w-full min-w-0 overflow-hidden rounded-3xl p-[1px] lg:col-span-4"
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.08, duration: 0.6 }}
-      whileHover={{ y: -10 }}
-    >
-      <div className="project-card-shell relative flex h-full w-full max-w-full min-w-0 flex-col overflow-hidden rounded-3xl border border-amber-200/[0.16] bg-slate-950/58 p-4 shadow-[0_0_70px_rgba(245,158,11,0.1)] backdrop-blur-xl transition duration-300 group-hover:border-amber-200/34 group-hover:shadow-[0_0_92px_rgba(245,158,11,0.16)] sm:p-7">
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-amber-300/[0.14] blur-3xl transition group-hover:bg-amber-300/[0.2]" />
-        <div className="absolute -left-24 bottom-12 h-64 w-64 rounded-full bg-cyan-300/[0.07] blur-3xl" />
-
-        <div className="project-image-frame relative w-full max-w-full overflow-hidden rounded-2xl border border-white/[0.1] bg-white/[0.035] p-2 shadow-2xl">
-          {imageSrc ? (
-            <div className="project-screenshot-shell relative block w-full max-w-full overflow-hidden rounded-xl bg-slate-900">
-              <Image
-                src={imageSrc}
-                alt={`${project.name} featured screenshot`}
-                width={1700}
-                height={1050}
-                sizes="(min-width: 1024px) 66vw, 100vw"
-                className="project-screenshot-image block h-full w-full max-w-full rounded-xl object-contain object-center brightness-[1.08] contrast-[1.04] transition duration-700"
-                priority={false}
-              />
-            </div>
-          ) : (
-            <ProjectPlaceholder large />
-          )}
-        </div>
-        <p className="relative mt-3 text-xs text-white/50">
-          Featured product preview with clear interface visibility.
-        </p>
-
-        <div className="relative mt-7 grid gap-6 xl:grid-cols-[1fr_auto] xl:items-start">
-          <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200/[0.16] bg-amber-200/[0.07] px-3 py-1 text-xs font-medium text-amber-50">
-              <Layers3 className="h-3.5 w-3.5" aria-hidden="true" />
-              SaaS product case study
-            </div>
-            <h3 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
-              {project.name}
-            </h3>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/70 sm:text-base">
-              {project.description}
-            </p>
-          </div>
-          <Link
-            href={`/projects/${project.slug}`}
-            className="inline-flex h-11 w-fit items-center gap-2 rounded-full border border-amber-200/[0.18] bg-amber-200/[0.075] px-4 text-sm font-medium text-amber-50 transition hover:border-amber-100/40 hover:bg-amber-200/[0.12]"
-          >
-            View Details
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="relative mt-6 flex flex-wrap gap-2">
-          {featuredStats.map((stat) => (
-            <span
-              key={stat}
-              className="rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-white/78"
-            >
-              {stat}
-            </span>
-          ))}
-        </div>
-
-        <div className="relative mt-5 flex flex-wrap gap-2">
-          {project.technologies.map((technology) => (
-            <span
-              key={technology}
-              className="rounded-full border border-amber-200/[0.14] bg-amber-200/[0.06] px-3 py-1 text-xs text-amber-50/90"
-            >
-              {technology}
-            </span>
-          ))}
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const imageSrc = project.logoImage ?? project.previewImage ?? project.gallery[0]?.src;
-  const isLogoPreview = Boolean(project.logoImage);
-  const isBrandCover = project.coverStyle === "brand";
-  const isSchoolProCover = project.slug === "schoolpro";
-
-  return (
-    <motion.article
-      className="project-card-shell group w-full max-w-full min-w-0 overflow-hidden rounded-3xl p-[1px] lg:col-span-2"
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: index * 0.08, duration: 0.6 }}
-      whileHover={{ y: -8 }}
-    >
-      <div className="project-card-shell relative flex h-full w-full max-w-full min-w-0 flex-col overflow-hidden rounded-3xl border border-white/[0.08] bg-slate-950/52 p-5 backdrop-blur-xl transition duration-300 group-hover:border-white/[0.16] group-hover:bg-white/[0.045] group-hover:shadow-[0_0_54px_rgba(15,23,42,0.45)] sm:min-h-[27rem] sm:p-6">
-        <div className={`absolute -right-16 -top-16 h-52 w-52 rounded-full bg-gradient-to-br ${project.accent} opacity-[0.13] blur-3xl transition group-hover:opacity-[0.22]`} />
-
-        <div className="project-image-frame relative mb-6 w-full max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.035] p-2">
-          {isSchoolProCover ? (
-            <SchoolProProductCover />
-          ) : isBrandCover ? (
-            <BrandProjectCover projectName={project.name} />
-          ) : imageSrc ? (
-            <div className={isLogoPreview ? "project-screenshot-shell relative block w-full max-w-full overflow-hidden rounded-xl bg-slate-100" : "project-screenshot-shell relative block w-full max-w-full overflow-hidden rounded-xl bg-slate-900"}>
-              <Image
-                src={imageSrc}
-                alt={isLogoPreview ? `${project.name} logo` : `${project.name} screenshot`}
-                width={1200}
-                height={760}
-                sizes="(min-width: 1024px) 33vw, 100vw"
-                className={
-                  isLogoPreview
-                    ? "project-screenshot-image block h-full w-full max-w-full object-contain object-center brightness-110 contrast-110 transition duration-500"
-                    : "project-screenshot-image block h-full w-full max-w-full rounded-xl object-contain object-center brightness-[1.05] transition duration-500"
-                }
-              />
-            </div>
-          ) : (
-            <ProjectPlaceholder />
-          )}
-        </div>
-
-        <div className="relative flex items-start justify-between gap-4">
-          <div>
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.045] px-3 py-1 text-xs font-medium text-white/76">
-              <Layers3 className="h-3.5 w-3.5" aria-hidden="true" />
-              Platform
-            </div>
-            <h3 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">{project.name}</h3>
-          </div>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/60 transition group-hover:border-cyan-200/30 group-hover:text-cyan-100">
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </span>
-        </div>
-        <p className="mt-4 flex-1 text-sm leading-7 text-white/62">{project.description}</p>
-
-        <div className="mt-7 h-px w-full hairline opacity-40" />
-        <div className="mt-5 flex flex-wrap gap-2">
-          {project.technologies.map((technology) => (
-            <span
-              key={technology}
-              className="rounded-full border border-cyan-200/[0.12] bg-cyan-200/[0.055] px-3 py-1 text-xs text-cyan-50/85"
-            >
-              {technology}
-            </span>
-          ))}
-        </div>
-        <Link
-          href={`/projects/${project.slug}`}
-          className="mt-7 inline-flex h-11 w-fit items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.04] px-4 text-sm font-medium text-white/82 transition hover:border-cyan-200/35 hover:bg-cyan-200/[0.08] hover:text-cyan-50"
-        >
-          View Details
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </div>
-    </motion.article>
-  );
-}
-
-function SchoolProProductCover() {
-  const moduleWidgets = [
-    { label: "Students", value: "1.2k", icon: Users },
-    { label: "Classes", value: "42", icon: BookOpen },
-    { label: "Grades", value: "A+", icon: GraduationCap },
-    { label: "Attendance", value: "96%", icon: CalendarCheck }
+  const screens = [
+    { label: "Dashboard", path: "operations-cockpit", src: "/projects/fixitechpro/dashboard.png" },
+    { label: "POS", path: "point-of-sale", src: "/projects/fixitechpro/point-of-sale.png" },
+    { label: "AI Center", path: "ai-analysis-center", src: "/projects/fixitechpro/analytics.png" },
+    { label: "Landing", path: "product-landing", src: "/projects/fixitechpro/landing.png" }
   ];
 
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeScreen = screens[activeIndex] ?? screens[0];
+
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ["start end", "end start"]
+  });
+  const imageY = useTransform(scrollYProgress, [0, 1], reducedMotion ? [0, 0] : [-12, 12]);
+
   return (
-    <div className="relative h-44 overflow-hidden rounded-xl border border-cyan-100/20 bg-[radial-gradient(circle_at_24%_22%,rgba(34,211,238,0.35),transparent_27%),radial-gradient(circle_at_86%_16%,rgba(129,140,248,0.38),transparent_30%),linear-gradient(135deg,#071126_0%,#11175a_48%,#071126_100%)] shadow-[0_0_52px_rgba(34,211,238,0.16)]">
-      <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.12),transparent_32%,rgba(34,211,238,0.1)_68%,transparent)] opacity-70" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_120%,rgba(34,211,238,0.18),transparent_38%)]" />
-      <div className="absolute -left-12 -top-12 h-32 w-32 rounded-full bg-cyan-300/24 blur-3xl" />
-      <div className="absolute -bottom-16 right-2 h-36 w-36 rounded-full bg-indigo-400/28 blur-3xl" />
+    <motion.div
+      ref={cardRef}
+      initial={reducedMotion ? false : { opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+    >
+      <ReflectiveCard className="group rounded-3xl">
+        <div className="grid lg:grid-cols-[0.92fr_1.08fr] lg:items-center">
+          <div className="flex h-full flex-col justify-between p-6 sm:p-8 lg:p-10">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent-soft/40 bg-accent/15 px-3 py-1 font-mono text-[0.7rem] font-semibold text-accent-soft">
+                  01 / Featured · {project.status}
+                </span>
+                {project.multilingual && (
+                  <span className="meta-pill">
+                    <Globe className="h-3 w-3 text-tealx-soft" aria-hidden="true" />
+                    {project.multilingual}
+                  </span>
+                )}
+              </div>
 
-      <div className="absolute left-4 top-4 flex items-start gap-3">
-        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-cyan-100/30 bg-white/[0.12] text-cyan-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_0_34px_rgba(34,211,238,0.28)] backdrop-blur-xl">
-          <GraduationCap className="h-8 w-8" aria-hidden="true" />
-        </div>
-        <div className="pt-0.5">
-          <h4 className="text-2xl font-semibold text-white">SchoolPro</h4>
-          <p className="mt-0.5 text-[0.68rem] font-medium text-cyan-50/78">
-            Academic Management Platform
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="rounded-full border border-cyan-100/22 bg-cyan-100/[0.12] px-2 py-1 text-[0.6rem] font-semibold text-cyan-50">
-              Admin Dashboard
-            </span>
-            <span className="rounded-full border border-indigo-100/22 bg-indigo-100/[0.12] px-2 py-1 text-[0.6rem] font-semibold text-indigo-50">
-              Student Portal
-            </span>
-          </div>
-        </div>
-      </div>
+              <h3 className="mt-5 font-display text-2xl font-bold tracking-[-0.03em] text-ink sm:text-3xl lg:text-4xl">
+                {project.name}
+              </h3>
+              <p className="mt-1.5 font-mono text-xs text-tealx-soft">{project.role}</p>
 
-      <div className="absolute right-3 top-4 w-[7.5rem] rounded-2xl border border-white/16 bg-white/[0.11] p-2 shadow-[0_18px_45px_rgba(2,6,23,0.3)] backdrop-blur-xl">
-        <div className="mb-2 flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[0.58rem] font-semibold text-white/82">
-            <LayoutDashboard className="h-3 w-3 text-cyan-100" aria-hidden="true" />
-            Live Console
-          </div>
-          <span className="h-1.5 w-1.5 rounded-full bg-cyan-200 shadow-[0_0_12px_rgba(103,232,249,0.8)]" />
-        </div>
-        <div className="grid gap-1.5">
-          <div className="h-2 rounded-full bg-cyan-100/55" />
-          <div className="h-2 w-4/5 rounded-full bg-white/18" />
-          <div className="mt-1 grid grid-cols-3 items-end gap-1.5">
-            <span className="h-8 rounded-md bg-cyan-300/45" />
-            <span className="h-11 rounded-md bg-indigo-300/50" />
-            <span className="h-6 rounded-md bg-sky-200/42" />
-          </div>
-        </div>
-      </div>
+              <p className="mt-4 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
+                {project.description}
+              </p>
 
-      <div className="absolute bottom-3 left-3 right-3 grid grid-cols-4 gap-1.5">
-        {moduleWidgets.map(({ label, value, icon: Icon }) => (
-          <div
-            key={label}
-            className="min-w-0 rounded-xl border border-white/13 bg-white/[0.09] px-2 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl"
-          >
-            <div className="mb-1 flex items-center justify-between gap-1">
-              <Icon className="h-3 w-3 shrink-0 text-cyan-100" aria-hidden="true" />
-              <span className="text-[0.58rem] font-semibold text-white">{value}</span>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {project.technologies.map((tech) => (
+                  <span key={tech} className="meta-pill">
+                    {tech}
+                  </span>
+                ))}
+              </div>
             </div>
-            <p className="truncate text-[0.56rem] font-medium text-cyan-50/76">{label}</p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-hairline/15 pt-6">
+              <Link href={`/projects/${project.slug}`} className="btn-primary">
+                Explore case study
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              {project.liveUrl ? (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary"
+                >
+                  Visit live site
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              ) : (
+                <Link href="/?topic=FixiTechPRO+Demo#contact" className="btn-secondary">
+                  Request demo
+                </Link>
+              )}
+            </div>
           </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
-function BrandProjectCover({ projectName }: { projectName: string }) {
-  return (
-    <div className="relative h-44 overflow-hidden rounded-xl border border-cyan-100/[0.12] bg-[#07111f] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_44px_rgba(34,211,238,0.08)]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_26%_18%,rgba(34,211,238,0.18),transparent_34%),radial-gradient(circle_at_78%_22%,rgba(168,85,247,0.14),transparent_32%),radial-gradient(circle_at_50%_54%,rgba(239,68,68,0.09),transparent_35%),linear-gradient(135deg,#08111f_0%,#101b31_48%,#07101d_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.09),transparent_33%,rgba(34,211,238,0.07)_68%,transparent)] opacity-60" />
-      <div className="absolute left-1/2 top-1/2 h-28 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-red-500/[0.12] blur-3xl" />
-      <div className="absolute -right-14 bottom-0 h-32 w-60 rounded-full bg-cyan-300/[0.08] blur-3xl" />
-
-      <div className="absolute inset-5 rounded-2xl border border-white/[0.11] bg-white/[0.045] shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_0_34px_rgba(125,211,252,0.035),0_24px_60px_rgba(0,0,0,0.28)] backdrop-blur-xl" />
-      <div
-        aria-label={`${projectName} logo`}
-        className="absolute left-1/2 top-1/2 grid h-28 w-[15.25rem] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-cyan-100/[0.18] bg-slate-950/45 px-9 shadow-[0_0_32px_rgba(239,68,68,0.14),0_18px_54px_rgba(2,6,23,0.44),inset_0_0_30px_rgba(255,255,255,0.055)] backdrop-blur-xl"
-      >
-        <span className="text-[4.65rem] font-black leading-none tracking-[0.02em] text-white drop-shadow-[0_0_16px_rgba(125,211,252,0.16)]">
-          KIA
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function ProjectPlaceholder({ large = false }: { large?: boolean }) {
-  return (
-    <div className={large ? "p-5" : "p-4"}>
-      <div className="mb-4 flex items-center gap-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-rose-300/80" />
-        <span className="h-2.5 w-2.5 rounded-full bg-amber-300/80" />
-        <span className="h-2.5 w-2.5 rounded-full bg-emerald-300/80" />
-      </div>
-      <div className="grid gap-3">
-        <div className="h-3 rounded-full bg-white/[0.08]" />
-        <div className="grid grid-cols-3 gap-3">
-          <div className="col-span-2 h-20 rounded-xl border border-cyan-200/[0.12] bg-cyan-200/[0.055]" />
-          <div className="h-20 rounded-xl border border-fuchsia-200/[0.1] bg-fuchsia-200/[0.04]" />
-        </div>
-        <div className="grid grid-cols-4 gap-2">
-          {Array.from({ length: 4 }, (_, mockIndex) => (
+          <div className="relative border-t border-hairline/15 bg-chrome/70 p-4 sm:p-6 lg:border-l lg:border-t-0">
+            {/* Subtle ambient orange + teal flagship reflection behind window */}
             <div
-              key={mockIndex}
-              className="h-10 rounded-lg border border-white/[0.06] bg-white/[0.035]"
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-accent/15 blur-3xl"
             />
-          ))}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 -left-10 h-48 w-48 rounded-full bg-tealx/15 blur-3xl"
+            />
+
+            <div className="relative overflow-hidden rounded-2xl border border-hairline/25 bg-canvas shadow-xl">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline/15 bg-surface px-3.5 py-2.5">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-accent/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-tealx/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-hairline/30" />
+                </div>
+
+                {/* Interactive screen switcher */}
+                <div
+                  role="tablist"
+                  aria-label="FixiTechPRO screen previews"
+                  className="flex items-center gap-1 rounded-full border border-hairline/15 bg-chrome/80 p-0.5"
+                >
+                  {screens.map((screen, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={screen.label}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveIndex(idx)}
+                        className={[
+                          "relative rounded-full px-2.5 py-1 font-mono text-[0.65rem] font-medium transition",
+                          isActive ? "text-white" : "text-ink-muted hover:text-ink"
+                        ].join(" ")}
+                      >
+                        {isActive && (
+                          <motion.span
+                            layoutId="fixitech-preview-tab"
+                            transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                            className="absolute inset-0 rounded-full bg-accent shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">{screen.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <Link
+                href={`/projects/${project.slug}`}
+                className="relative block aspect-[16/9] w-full overflow-hidden bg-surface-elevated"
+                aria-label={`Open ${project.name} case study (${activeScreen.label})`}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeScreen.src}
+                    style={{ y: imageY }}
+                    initial={reducedMotion ? false : { opacity: 0, scale: 1.03 }}
+                    animate={{ opacity: 1, scale: 1.01 }}
+                    exit={reducedMotion ? undefined : { opacity: 0, scale: 0.99 }}
+                    transition={{ duration: 0.28, ease: "easeOut" }}
+                    className="relative h-full w-full will-change-transform"
+                  >
+                    <Image
+                      src={activeScreen.src}
+                      alt={`${project.name} — ${activeScreen.label}`}
+                      fill
+                      sizes="(min-width: 1024px) 580px, 100vw"
+                      className="object-cover object-top"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full border border-hairline/25 bg-canvas/85 px-3 py-1 font-mono text-[0.66rem] font-medium text-ink backdrop-blur-md">
+                  <Camera className="h-3 w-3 text-accent-soft" aria-hidden="true" />
+                  {project.gallery.length + (project.aiCenter ? 1 : 0)} screens
+                </span>
+              </Link>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </ReflectiveCard>
+    </motion.div>
+  );
+}
+
+function SecondaryProjectCard({ project, index }: { project: Project; index: number }) {
+  const reducedMotion = useReducedMotion();
+  const screenCount = project.gallery.length;
+
+  return (
+    <motion.div
+      initial={reducedMotion ? false : { opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.55, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
+      className="h-full"
+    >
+      <ReflectiveCard className="group flex h-full flex-col rounded-2xl">
+        <Link
+          href={`/projects/${project.slug}`}
+          className="relative block border-b border-hairline/15 bg-chrome/80"
+          aria-label={`Inspect ${project.name}`}
+        >
+          <div className="flex items-center justify-between border-b border-hairline/15 bg-surface/90 px-3.5 py-2">
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              <span className="h-2 w-2 rounded-full bg-accent/65" />
+              <span className="h-2 w-2 rounded-full bg-tealx/65" />
+              <span className="h-2 w-2 rounded-full bg-hairline/25" />
+            </div>
+            <span className="truncate font-mono text-[0.64rem] text-ink-muted">
+              0{index + 2} / {project.year}
+            </span>
+          </div>
+
+          {project.coverType === "diagram" ? (
+            <div className="relative">
+              <ArselaWorkflowDiagram compact />
+              <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-teal-300/30 bg-[#091b2a]/85 px-2.5 py-0.5 font-mono text-[0.62rem] font-medium text-teal-200 backdrop-blur-md">
+                <Workflow className="h-3 w-3" aria-hidden="true" />
+                Interactive n8n flow
+              </span>
+            </div>
+          ) : (
+            project.previewImage && (
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-surface-elevated">
+                <Image
+                  src={project.previewImage}
+                  alt={`${project.name} interface preview`}
+                  fill
+                  sizes="(min-width: 1024px) 360px, (min-width: 768px) 48vw, 100vw"
+                  className="object-cover object-top transition duration-700 group-hover:scale-[1.05]"
+                />
+                {screenCount > 0 && (
+                  <span className="pointer-events-none absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full border border-hairline/25 bg-canvas/85 px-2.5 py-0.5 font-mono text-[0.62rem] font-medium text-ink backdrop-blur-md">
+                    <Camera className="h-3 w-3 text-accent-soft" aria-hidden="true" />
+                    {screenCount} screens
+                  </span>
+                )}
+              </div>
+            )
+          )}
+        </Link>
+
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-tealx-soft">
+            {project.category}
+          </p>
+          <h3 className="mt-2 font-display text-xl font-semibold tracking-[-0.02em] text-ink">
+            {project.name}
+          </h3>
+          <p className="mt-2.5 flex-1 text-sm leading-relaxed text-ink-secondary">
+            {project.description}
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {project.technologies.slice(0, 4).map((tech) => (
+              <span
+                key={tech}
+                className="rounded-full border border-hairline/20 bg-surface-elevated/70 px-2.5 py-0.5 font-mono text-[0.68rem] text-ink-secondary"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-5 border-t border-hairline/15 pt-4">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-ink transition group-hover:text-accent-soft"
+            >
+              View case study
+              <ArrowUpRight
+                className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </div>
+      </ReflectiveCard>
+    </motion.div>
   );
 }

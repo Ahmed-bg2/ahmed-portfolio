@@ -5,21 +5,19 @@ import { ExperienceSection } from "@/components/sections/experience-section";
 import { HeroSection } from "@/components/sections/hero-section";
 import { ProjectsSection } from "@/components/sections/projects-section";
 import { SkillsSection } from "@/components/sections/skills-section";
-import { AnimatedBackground } from "@/components/ui/animated-background";
+import { ScrollShowcaseStage } from "@/components/ui/scroll-showcase-stage";
 
 export default function Home() {
   return (
-    <main className="relative min-h-screen overflow-hidden bg-ink text-white">
-      <AnimatedBackground />
-      <div className="relative z-10">
-        <HeroSection />
-        <AboutSection />
-        <ExperienceSection />
-        <ProjectsSection />
-        <SkillsSection />
-        <CertificationsSection />
-        <ContactSection />
-      </div>
+    <main>
+      <HeroSection />
+      <ScrollShowcaseStage />
+      <ProjectsSection />
+      <ExperienceSection />
+      <AboutSection />
+      <SkillsSection />
+      <CertificationsSection />
+      <ContactSection />
     </main>
   );
 }

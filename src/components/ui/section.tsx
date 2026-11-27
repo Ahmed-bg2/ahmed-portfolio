@@ -1,53 +1,106 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
-type SectionProps = {
-  id: string;
-  title?: string;
-  hideHeader?: boolean;
-  children: ReactNode;
-};
-
-type SectionTitleProps = {
+type SectionHeaderProps = {
+  eyebrow: string;
   title: string;
+  description?: string;
   className?: string;
 };
 
-export function SectionTitle({ title, className = "" }: SectionTitleProps) {
+type SectionProps = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  description?: string;
+  divider?: boolean;
+  tinted?: boolean;
+  children: ReactNode;
+};
+
+export function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  className = ""
+}: SectionHeaderProps) {
+  const reducedMotion = useReducedMotion();
+
   return (
-    <div className={["relative mb-12 sm:mb-16", className].join(" ")}>
-      <div className="pointer-events-none absolute -left-6 top-1/2 h-24 w-72 -translate-y-1/2 rounded-full bg-cyan-300/[0.12] blur-3xl sm:h-32 sm:w-[28rem]" />
-      <div className="pointer-events-none absolute -bottom-4 left-0 h-px w-28 bg-gradient-to-r from-cyan-200/80 via-cyan-200/30 to-transparent shadow-[0_0_18px_rgba(125,211,252,0.42)] sm:w-40" />
-      <h2 className="relative max-w-5xl bg-gradient-to-br from-white via-cyan-50 to-cyan-200 bg-clip-text text-4xl font-black leading-none tracking-normal text-transparent drop-shadow-[0_0_24px_rgba(125,211,252,0.16)] sm:text-6xl lg:text-7xl">
-        {title}
-      </h2>
+    <div className={["mb-10 sm:mb-12", className].join(" ")}>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <div className="inline-flex items-center gap-2.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+            <p className="eyebrow-label">{eyebrow}</p>
+          </div>
+          <div className="overflow-hidden">
+            <motion.h2
+              initial={reducedMotion ? false : { y: "100%", opacity: 0, filter: "blur(6px)" }}
+              whileInView={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.65, ease: [0.2, 0.8, 0.2, 1] }}
+              className="mt-2.5 text-balance font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl lg:text-[2.75rem] lg:leading-[1.08]"
+            >
+              {title}
+            </motion.h2>
+          </div>
+        </div>
+        {description && (
+          <motion.p
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.2, 0.8, 0.2, 1] }}
+            className="max-w-md text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]"
+          >
+            {description}
+          </motion.p>
+        )}
+      </div>
+
+      <motion.div
+        aria-hidden="true"
+        initial={reducedMotion ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, margin: "-60px" }}
+        transition={{ duration: 0.78, ease: [0.2, 0.8, 0.2, 1] }}
+        className="mt-6 h-px w-full origin-left bg-gradient-to-r from-accent/65 via-tealx-soft/40 to-transparent"
+      />
     </div>
   );
 }
 
 export function Section({
   id,
+  eyebrow,
   title,
-  hideHeader = false,
+  description,
+  divider = true,
+  tinted = false,
   children
 }: SectionProps) {
+  const reducedMotion = useReducedMotion();
+
   return (
     <section
       id={id}
       className={[
-        "section-shell scroll-mt-28",
-        hideHeader ? "py-12 sm:py-16" : "py-20 sm:py-24"
+        "scroll-mt-24 py-16 sm:py-24",
+        divider ? "section-divider" : "",
+        tinted ? "section-tinted" : ""
       ].join(" ")}
     >
       <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-120px" }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+        className="section-shell"
+        initial={reducedMotion ? false : { opacity: 0, y: 22, scale: 0.985, filter: "blur(6px)" }}
+        whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        viewport={{ once: true, margin: "-70px" }}
+        transition={{ duration: 0.65, ease: [0.2, 0.8, 0.2, 1] }}
       >
-        {!hideHeader && title && <SectionTitle title={title} />}
+        <SectionHeader eyebrow={eyebrow} title={title} description={description} />
         {children}
       </motion.div>
     </section>

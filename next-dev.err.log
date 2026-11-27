@@ -1,8 +1,0 @@
- ⨯ SyntaxError: Unexpected end of JSON input
-    at JSON.parse (<anonymous>) {
-  page: '/projects/kia-appointment-booking-system'
-}
- ⨯ SyntaxError: Unexpected end of JSON input
-    at JSON.parse (<anonymous>) {
-  page: '/projects/kia-appointment-booking-system'
-}

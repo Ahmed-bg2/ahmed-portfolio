@@ -1,22 +1,70 @@
 import type { Metadata, Viewport } from "next";
-import { CustomCursor } from "@/components/ui/custom-cursor";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { AnimatedBackground } from "@/components/ui/animated-background";
+import { BackToTopButton } from "@/components/ui/back-to-top";
 import { Footer } from "@/components/ui/footer";
 import { Navbar } from "@/components/ui/navbar";
+import { ScrollProgressBar } from "@/components/ui/scroll-progress-bar";
+import { ThemeProvider } from "@/components/ui/theme-provider";
 import "./globals.css";
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap"
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  weight: ["500", "600", "700"],
+  display: "swap"
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  weight: ["400", "500"],
+  display: "swap"
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ahmed-portfolio-eta-ten.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Ahmed Ben Elghali | Full-Stack Developer",
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Ahmed Ben Elghali | AI & Data Engineering · Startup Co-founder",
+    template: "%s | Ahmed Ben Elghali"
+  },
   description:
-    "Premium developer portfolio for Ahmed Ben Elghali, a full-stack developer and computer engineering student building scalable software systems.",
+    "Portfolio of Ahmed Ben Elghali — AI & Data Engineering student at EPI Digital School and Co-founder of FixiTechPRO.",
   keywords: [
     "Ahmed Ben Elghali",
-    "Full-Stack Developer",
-    "Computer Engineering",
+    "AI and Data Engineering",
+    "Machine Learning",
+    "FixiTechPRO",
+    "Python",
     "Next.js",
-    "React",
-    "Django",
+    "n8n",
     "Portfolio"
   ],
+  authors: [{ name: "Ahmed Ben Elghali", url: siteUrl }],
+  creator: "Ahmed Ben Elghali",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: siteUrl,
+    siteName: "Ahmed Ben Elghali",
+    title: "Ahmed Ben Elghali | AI & Data Engineering · Startup Co-founder",
+    description:
+      "AI & Data Engineering student at EPI Digital School and Co-founder of FixiTechPRO. Explore AI workflows, data tools, and live B2B SaaS products."
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ahmed Ben Elghali | AI & Data Engineering · Startup Co-founder",
+    description:
+      "AI & Data Engineering student at EPI Digital School and Co-founder of FixiTechPRO."
+  },
   manifest: "/site.webmanifest",
   icons: {
     icon: [
@@ -31,8 +79,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#030511"
+  themeColor: "#091b2a"
 };
+
+const themeInitScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('portfolio-theme');
+    if (stored === 'light') document.documentElement.classList.add('light');
+  } catch (e) {}
+})();
+`;
 
 export default function RootLayout({
   children
@@ -40,12 +97,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
-        <CustomCursor />
-        <Navbar />
-        {children}
-        <Footer />
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="bg-canvas text-ink antialiased">
+        <ThemeProvider>
+          <ScrollProgressBar />
+          <AnimatedBackground />
+          <Navbar />
+          <div className="relative z-10">{children}</div>
+          <Footer />
+          <BackToTopButton />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -8,33 +8,36 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-space-grotesk)", "var(--font-inter)", "ui-sans-serif", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "ui-monospace", "SFMono-Regular", "monospace"]
+      },
       colors: {
-        ink: "#030511",
-        "ink-soft": "#081226",
-        cyan: {
-          aura: "#67e8f9",
-          edge: "#22d3ee"
+        canvas: "rgb(var(--bg-canvas-rgb) / <alpha-value>)",
+        surface: "rgb(var(--bg-surface-rgb) / <alpha-value>)",
+        "surface-elevated": "rgb(var(--bg-elevated-rgb) / <alpha-value>)",
+        chrome: "rgb(var(--bg-chrome-rgb) / <alpha-value>)",
+        hairline: "rgb(var(--hairline-rgb) / <alpha-value>)",
+        ink: {
+          DEFAULT: "rgb(var(--ink-primary-rgb) / <alpha-value>)",
+          secondary: "rgb(var(--ink-secondary-rgb) / <alpha-value>)",
+          muted: "rgb(var(--ink-muted-rgb) / <alpha-value>)"
+        },
+        accent: {
+          DEFAULT: "rgb(var(--accent-warm-rgb) / <alpha-value>)",
+          soft: "rgb(var(--accent-warm-soft-rgb) / <alpha-value>)",
+          deep: "rgb(var(--accent-warm-deep-rgb) / <alpha-value>)"
+        },
+        tealx: {
+          DEFAULT: "rgb(var(--accent-teal-rgb) / <alpha-value>)",
+          soft: "rgb(var(--accent-teal-soft-rgb) / <alpha-value>)"
         }
       },
       boxShadow: {
-        glow: "0 0 42px rgba(125, 211, 252, 0.24)",
-        "glow-strong": "0 0 70px rgba(52, 211, 153, 0.22), 0 0 92px rgba(244, 114, 182, 0.16)"
-      },
-      backgroundImage: {
-        "radial-cyan": "radial-gradient(circle at center, rgba(125, 211, 252, 0.22), rgba(52, 211, 153, 0.08) 38%, transparent 62%)"
-      },
-      keyframes: {
-        shimmer: {
-          "0%": { transform: "translateX(-100%)" },
-          "100%": { transform: "translateX(100%)" }
-        },
-        spinSlow: {
-          to: { transform: "rotate(360deg)" }
-        }
-      },
-      animation: {
-        shimmer: "shimmer 2.6s ease-in-out infinite",
-        "spin-slow": "spinSlow 12s linear infinite"
+        card: "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
+        warm: "0 12px 34px -10px rgba(249, 115, 22, 0.45)"
       }
     }
   },

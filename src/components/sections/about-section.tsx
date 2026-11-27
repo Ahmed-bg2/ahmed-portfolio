@@ -1,132 +1,119 @@
-"use client";
+import { ArrowUpRight, Compass, Download, Globe2, Languages, Layers, Sparkles } from "lucide-react";
+import { ReflectiveCard } from "@/components/ui/reflective-card";
+import { Section } from "@/components/ui/section";
+import { education, profile } from "@/lib/portfolio";
 
-import Image from "next/image";
-import { BrainCircuit, GraduationCap, MapPin, Sparkles } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
-import { motion } from "framer-motion";
-import type { CSSProperties } from "react";
-import { SectionTitle } from "@/components/ui/section";
-
-type ProfileInfo = {
-  label: string;
-  value: string;
-  icon: LucideIcon;
-  accent: string;
-};
-
-const profilePhotoSrc = "/profile/profile-photo.png";
-
-const profileInfo: ProfileInfo[] = [
+const dossierFacts = [
   {
-    label: "Education",
-    value: "Computer Engineering",
-    icon: GraduationCap,
-    accent: "79 209 255"
+    label: "Currently",
+    value: "Co-founder · Growth & Software Engineer · FixiTechPRO",
+    icon: Sparkles
   },
   {
-    label: "Focus",
-    value: "Full-Stack Development",
-    icon: Sparkles,
-    accent: "139 92 246"
+    label: "Studies",
+    value: `${education.stage} · ${education.school}`,
+    icon: Layers
   },
   {
-    label: "AI Direction",
-    value: "Artificial Intelligence",
-    icon: BrainCircuit,
-    accent: "16 185 129"
+    label: "Specialty",
+    value: education.specialty,
+    icon: Compass
   },
   {
-    label: "Location",
-    value: "Sousse, Tunisia",
-    icon: MapPin,
-    accent: "245 158 11"
+    label: "Languages",
+    value: profile.languages.join(" · "),
+    icon: Languages
+  },
+  {
+    label: "Based in",
+    value: `${profile.location} (Remote-friendly)`,
+    icon: Globe2
   }
 ];
 
 export function AboutSection() {
   return (
-    <section id="about" className="section-shell scroll-mt-28 py-14 sm:py-20">
-      <SectionTitle title="About" />
-      <div className="grid items-stretch gap-5 lg:grid-cols-[0.96fr_1.04fr] xl:grid-cols-[0.9fr_1.1fr]">
-        <motion.article
-          className="glass-panel relative flex min-h-[24rem] flex-col overflow-hidden rounded-3xl border-white/[0.18] p-5 shadow-[0_34px_110px_rgba(0,0,0,0.58)] sm:min-h-[30rem] sm:p-8 lg:min-h-[34rem]"
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.65 }}
-        >
-          <div className="absolute left-0 top-0 h-72 w-72 -translate-x-1/3 -translate-y-1/3 rounded-full bg-cyan-300/[0.14] blur-3xl" />
-          <div className="absolute bottom-0 right-0 h-72 w-72 translate-x-1/3 translate-y-1/3 rounded-full bg-violet-300/[0.13] blur-3xl" />
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.07),transparent_34%,rgba(255,255,255,0.025))]" />
-
-          <div className="relative flex h-full flex-col">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.26em] text-cyan-100/85">
-                Profile
-              </p>
-              <p className="mt-5 text-sm leading-7 text-white/76 sm:text-lg sm:leading-9">
-                I am a Computer Engineering student focused on building real-world digital
-                products. I enjoy turning ideas into clean, useful, and scalable systems,
-                with a growing interest in Artificial Intelligence and intelligent software
-                experiences.
-              </p>
-            </div>
-
-            <div className="mt-8 grid gap-3 sm:mt-auto sm:grid-cols-2 sm:pt-8 lg:pt-10">
-              {profileInfo.map((item, index) => (
-                <motion.div
-                  key={item.label}
-                  className="identity-card rounded-2xl p-4 sm:p-5"
-                  style={{ "--identity-accent": item.accent } as CSSProperties}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.06, duration: 0.45 }}
-                  whileHover={{ y: -4 }}
-                >
-                  <div className="identity-icon mb-3 grid h-10 w-10 place-items-center rounded-xl border">
-                    <item.icon className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <p className="text-xs uppercase tracking-[0.18em] text-white/45">{item.label}</p>
-                  <p className="mt-2 text-sm font-semibold leading-6 text-slate-100">{item.value}</p>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </motion.article>
-
-        <ProfilePhotoCard />
-      </div>
-    </section>
-  );
-}
-
-function ProfilePhotoCard() {
-  return (
-    <motion.article
-      className="relative min-h-[24rem] overflow-hidden rounded-3xl border border-white/[0.12] bg-slate-950/45 p-3 shadow-[0_34px_110px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:min-h-[32rem] lg:min-h-[34rem]"
-      initial={{ opacity: 0, y: 26 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ delay: 0.08, duration: 0.65 }}
+    <Section
+      id="about"
+      eyebrow="03 / About"
+      title="Built from the ground up."
+      description="I care most about software that solves messy, real-world operational problems — not demos that only live in slides."
     >
-      <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-cyan-300/[0.16] blur-3xl" />
-      <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-violet-300/[0.16] blur-3xl" />
-      <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_center,rgba(79,209,255,0.11),rgba(139,92,246,0.07)_42%,transparent_68%)] blur-2xl" />
-      <div className="absolute inset-x-10 top-8 h-32 rounded-full bg-white/[0.04] blur-2xl" />
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+        <ReflectiveCard interactive={false} className="rounded-3xl p-6 sm:p-8">
+          <p className="font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-ink sm:text-2xl">
+            My path into software started on a repair bench, not a whiteboard — watching real
+            businesses wrestle with paper logs and fragmented tools.
+          </p>
 
-      <div className="relative h-full overflow-hidden rounded-2xl border border-white/[0.12] bg-[radial-gradient(circle_at_72%_12%,rgba(79,209,255,0.2),transparent_24rem),radial-gradient(circle_at_10%_82%,rgba(139,92,246,0.18),transparent_25rem),linear-gradient(145deg,rgba(15,23,42,0.78),rgba(2,6,23,0.93))] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
-        <Image
-          src={profilePhotoSrc}
-          alt="Ahmed Ben Elghali"
-          fill
-          sizes="(min-width: 1024px) 48vw, 100vw"
-          className="object-cover object-center saturate-[1.05] contrast-[1.05]"
-          priority={false}
-        />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-slate-950/82 via-slate-950/25 to-transparent" />
-        <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.035]" />
+          <div className="mt-5 space-y-4 text-sm leading-relaxed text-ink-secondary sm:text-[0.95rem]">
+            <p>
+              In 2024, I spent my first internship diagnosing and repairing computers at SBI. A
+              year later, I came back as a Full-Stack Developer Intern to digitize that exact
+              workshop workflow — which grew into{" "}
+              <span className="font-semibold text-ink">FixiTechPRO</span>, the B2B SaaS ERP startup
+              I co-founded. Alongside my partner leading core development, I drive field growth
+              and sales across Tunisia — turning shop-floor client requests directly into shipped
+              features and production fixes.
+            </p>
+            <p>
+              Alongside building FixiTechPRO, I&apos;m completing my{" "}
+              <span className="font-semibold text-ink">
+                Computer Engineering degree (AI &amp; Data Engineering track)
+              </span>{" "}
+              at EPI Digital School and applying AI automation in industry — from designing an
+              independent <span className="font-semibold text-ink">n8n AI reception assistant</span>{" "}
+              at ARSELA Technologies to building corporate web and data workflows on Microsoft Power
+              Platform at HM Consult.
+            </p>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-hairline/15 pt-6">
+            <a href="#contact" className="btn-primary">
+              Discuss an opportunity
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            {profile.cvUrl && (
+              <a href={profile.cvUrl} download className="btn-secondary">
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download CV
+              </a>
+            )}
+          </div>
+        </ReflectiveCard>
+
+        <ReflectiveCard interactive={false} className="rounded-3xl p-6 sm:p-8">
+          <p className="eyebrow-label">Quick Dossier</p>
+          <dl className="mt-5 divide-y divide-hairline/15">
+            {dossierFacts.map((fact) => (
+              <div
+                key={fact.label}
+                className="flex items-start gap-3.5 py-3.5 first:pt-0 last:pb-0"
+              >
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-tealx-soft/25 bg-tealx/10 text-tealx-soft">
+                  <fact.icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <dt className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-ink-muted">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-0.5 text-sm font-medium text-ink">{fact.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+
+          <div className="mt-6 rounded-2xl border border-accent-soft/30 bg-accent/10 p-4">
+            <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-accent-soft">
+              What I&apos;m Looking For
+            </p>
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+              AI &amp; Data Engineering or Full-Stack internships, high-ownership product roles, and
+              meaningful technical collaborations.
+            </p>
+          </div>
+        </ReflectiveCard>
       </div>
-    </motion.article>
+    </Section>
   );
 }

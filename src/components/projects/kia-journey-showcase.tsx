@@ -1,258 +1,195 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
 import {
   Building2,
   CalendarCheck,
-  Camera,
   FileScan,
   LayoutDashboard,
   MonitorCog,
   PhoneCall,
   ShieldCheck,
   UploadCloud,
-  UserRound,
-  X
+  UserRound
 } from "lucide-react";
+import { ZoomableImage } from "@/components/ui/image-lightbox";
+import { ReflectiveCard } from "@/components/ui/reflective-card";
+import type { ProjectGalleryItem } from "@/lib/portfolio";
 
-type ScreenshotItem = {
-  title: string;
-  description?: string;
-  src?: string;
-  secondarySrc?: string;
-  frame?: "wide" | "square" | "portrait" | "confirmation";
-};
-
-type WorkflowItem = {
-  title: string;
-  description: string;
-  icon: typeof Building2;
-};
-
-const workflowItems: WorkflowItem[] = [
+const workflowSteps = [
   {
+    code: "01",
     title: "Agency Selection",
-    description: "Customers choose the nearest KIA Tunisia service center.",
+    description: "Customers choose their nearest KIA Tunisia service center.",
     icon: Building2
   },
   {
-    title: "OCR Document Upload",
-    description: "Vehicle and identity documents are uploaded for extraction.",
+    code: "02",
+    title: "OCR Upload",
+    description: "Carte Grise and CIN documents are uploaded for Tesseract extraction.",
     icon: UploadCloud
   },
   {
-    title: "Appointment Creation",
-    description: "Extracted data feeds the maintenance appointment request.",
-    icon: CalendarCheck
+    code: "03",
+    title: "SMS OTP Check",
+    description: "Twilio SMS verification validates phone ownership before booking.",
+    icon: ShieldCheck
   },
   {
+    code: "04",
     title: "Client Portal",
-    description: "Customers confirm and follow their booking status.",
+    description: "Drivers confirm details and follow their appointment status.",
     icon: UserRound
   },
   {
+    code: "05",
     title: "Front Office",
-    description: "Reception teams handle daily appointments and quick search.",
+    description: "Reception teams manage today's arrivals with fast filters.",
     icon: PhoneCall
   },
   {
+    code: "06",
     title: "Back Office",
-    description: "Administrators manage slots, agencies, and operations.",
+    description: "Administrators control slots, agencies, and service operations.",
     icon: MonitorCog
   }
 ];
 
-const featureItems: WorkflowItem[] = [
+const capabilities = [
   {
-    title: "OCR Processing",
-    description: "Extracts maintenance data from uploaded vehicle documents.",
+    title: "OCR Extraction",
+    description: "Automated pytesseract + Pillow pipeline extracts vehicle & owner data.",
     icon: FileScan
   },
   {
-    title: "OTP Verification",
-    description: "Validates appointments using SMS confirmation.",
-    icon: ShieldCheck
+    title: "Twilio OTP Security",
+    description: "SMS verification codes eliminate unverified bookings and reduce no-shows.",
+    icon: CalendarCheck
   },
   {
-    title: "Client Dashboard",
-    description: "Allows customers to track appointments.",
+    title: "Client Tracking",
+    description: "Guided self-service booking path with clear confirmation states.",
     icon: UserRound
   },
   {
-    title: "Operational Dashboard",
-    description: "Used by reception and back-office teams.",
+    title: "Role Dashboards",
+    description: "Dedicated Front-Office reception and Back-Office admin interfaces.",
     icon: LayoutDashboard
   }
 ];
 
-export function KiaJourneyShowcase({ screenshots }: { screenshots: ScreenshotItem[] }) {
-  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
-  const visibleScreenshots = screenshots.filter((item) => item.src);
-
-  useEffect(() => {
-    if (!isGalleryOpen) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsGalleryOpen(false);
-      }
-    };
-
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isGalleryOpen]);
-
+export function KiaJourneyShowcase({ screenshots }: { screenshots: ProjectGalleryItem[] }) {
   return (
-    <>
-      <section id="kia-workflow" className="mt-12" aria-labelledby="kia-workflow-title">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-100/70">
-              Workflow Overview
-            </p>
-            <h2 id="kia-workflow-title" className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-              Maintenance journey in one view
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => setIsGalleryOpen(true)}
-            className="inline-flex h-11 items-center justify-center rounded-full border border-cyan-100/20 bg-cyan-100/[0.07] px-5 text-sm font-semibold text-cyan-50 transition duration-300 hover:-translate-y-0.5 hover:border-cyan-100/35 hover:bg-cyan-100/[0.12]"
-          >
-            <Camera className="mr-2 h-4 w-4" aria-hidden="true" />
-            View Screenshots
-          </button>
-        </div>
+    <div className="space-y-12">
+      <section id="kia-workflow" aria-labelledby="kia-workflow-title">
+        <p className="eyebrow-label">Workflow Overview</p>
+        <h2
+          id="kia-workflow-title"
+          className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
+        >
+          End-to-end maintenance journey
+        </h2>
 
-        <ol className="relative mt-6 grid gap-3 lg:grid-cols-6">
-          <div className="pointer-events-none absolute left-8 top-8 hidden h-px w-[calc(100%-4rem)] bg-gradient-to-r from-cyan-200/0 via-cyan-200/22 to-cyan-200/0 lg:block" />
-          {workflowItems.map((item, index) => (
-            <li
-              key={item.title}
-              className="group relative rounded-2xl border border-white/[0.08] bg-slate-950/44 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyan-100/24 hover:bg-cyan-100/[0.045]"
-            >
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-100/18 bg-cyan-100/[0.075] text-cyan-50 shadow-[0_0_28px_rgba(34,211,238,0.1)]">
-                  <item.icon className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-              <h3 className="text-base font-semibold tracking-tight text-white">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-300">{item.description}</p>
+        <ol className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {workflowSteps.map((step) => (
+            <li key={step.code}>
+              <ReflectiveCard className="flex h-full flex-col justify-between rounded-2xl p-5">
+                <div className="flex items-center justify-between">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl border border-tealx-soft/30 bg-tealx/15 text-tealx-soft">
+                    <step.icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-xs text-ink-muted">{step.code}</span>
+                </div>
+                <div className="mt-4">
+                  <h3 className="font-display text-base font-semibold text-ink">{step.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                    {step.description}
+                  </p>
+                </div>
+              </ReflectiveCard>
             </li>
           ))}
         </ol>
       </section>
 
-      <section id="kia-features" className="mt-10" aria-labelledby="kia-features-title">
-        <div className="mb-5 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-100/70">
-            Feature Highlights
-          </p>
-          <h2 id="kia-features-title" className="mt-2 text-3xl font-semibold tracking-tight text-white">
-            Core platform capabilities
-          </h2>
-        </div>
+      <section id="kia-features" aria-labelledby="kia-features-title">
+        <p className="eyebrow-label">Core Capabilities</p>
+        <h2
+          id="kia-features-title"
+          className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
+        >
+          Key platform modules
+        </h2>
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {featureItems.map((item) => (
-            <article
-              key={item.title}
-              className="group rounded-2xl border border-white/[0.08] bg-slate-950/46 p-5 shadow-[0_0_46px_rgba(34,211,238,0.06),inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-xl transition duration-300 hover:-translate-y-1 hover:border-cyan-100/25 hover:bg-cyan-100/[0.045]"
-            >
-              <div className="grid h-11 w-11 place-items-center rounded-xl border border-cyan-100/18 bg-cyan-100/[0.075] text-cyan-50 shadow-[0_0_28px_rgba(34,211,238,0.1)] transition duration-300 group-hover:scale-105">
-                <item.icon className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 text-lg font-semibold tracking-tight text-white">{item.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-300">{item.description}</p>
-            </article>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {capabilities.map((cap) => (
+            <ReflectiveCard key={cap.title} className="rounded-2xl p-5">
+              <span className="grid h-10 w-10 place-items-center rounded-xl border border-accent-soft/30 bg-accent/15 text-accent-soft">
+                <cap.icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 font-display text-base font-semibold text-ink">{cap.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                {cap.description}
+              </p>
+            </ReflectiveCard>
           ))}
         </div>
       </section>
 
-      {isGalleryOpen && (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/82 px-4 py-6 backdrop-blur-2xl"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="kia-gallery-title"
-          onMouseDown={() => setIsGalleryOpen(false)}
+      <section aria-labelledby="kia-screens-title">
+        <p className="eyebrow-label">Product Screens</p>
+        <h2
+          id="kia-screens-title"
+          className="mt-2 font-display text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-3xl"
         >
-          <section
-            className="max-h-[90vh] w-full max-w-6xl overflow-hidden rounded-3xl border border-cyan-100/16 bg-slate-950/86 shadow-[0_0_100px_rgba(34,211,238,0.16)]"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-cyan-100/70">
-                  Product Screens
-                </p>
-                <h2 id="kia-gallery-title" className="mt-1 text-xl font-semibold text-white">
-                  KIA Appointment Booking System
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsGalleryOpen(false)}
-                className="grid h-10 w-10 place-items-center rounded-full border border-white/[0.1] bg-white/[0.05] text-slate-200 transition hover:border-cyan-100/30 hover:text-cyan-50"
-                aria-label="Close gallery"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
+          Click any screen to inspect
+        </h2>
 
-            <div className="max-h-[calc(90vh-5.25rem)] overflow-y-auto p-4 [scrollbar-color:rgba(103,232,249,0.35)_transparent] sm:p-5">
-              <div className="grid gap-4 md:grid-cols-2">
-                {visibleScreenshots.map((item) => (
-                  <article
-                    key={item.title}
-                    className="max-w-full overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.035] p-2"
-                  >
-                    {item.frame === "confirmation" && item.secondarySrc ? (
-                      <div className="grid max-w-full gap-3 overflow-hidden rounded-xl bg-slate-900/80 p-3 sm:min-h-72 sm:grid-cols-[0.82fr_1.18fr] sm:items-center">
-                        <Image
-                          src={item.src!}
-                          alt={`${item.title} app screen`}
-                          width={720}
-                          height={960}
-                          className="mx-auto h-auto w-full max-w-xs rounded-xl object-contain sm:max-h-80 sm:w-auto"
-                        />
-                        <Image
-                          src={item.secondarySrc}
-                          alt={`${item.title} SMS message`}
-                          width={562}
-                          height={252}
-                          className="mx-auto h-auto w-full max-w-sm rounded-xl object-contain"
-                        />
-                      </div>
-                    ) : (
-                      <Image
-                        src={item.src!}
-                        alt={item.title}
-                        width={1700}
-                        height={1050}
-                        className="h-auto w-full max-w-full rounded-xl object-contain object-center brightness-110 contrast-[1.04] sm:aspect-[16/9]"
-                      />
-                    )}
-                    <div className="px-2 py-3">
-                      <h3 className="text-base font-semibold text-white">{item.title}</h3>
-                      {item.description && <p className="mt-1 text-sm leading-6 text-slate-300">{item.description}</p>}
-                    </div>
-                  </article>
-                ))}
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          {screenshots.map((item) => (
+            <ReflectiveCard key={item.title} className="flex flex-col rounded-2xl">
+              <div className="border-b border-hairline/15 bg-chrome/80 p-3">
+                {item.frame === "confirmation" && item.secondarySrc ? (
+                  <div className="grid gap-3 rounded-xl border border-hairline/20 bg-canvas p-3 sm:grid-cols-2 sm:items-center">
+                    <ZoomableImage
+                      src={item.src}
+                      alt={`${item.title} — App screen`}
+                      caption={item.description}
+                      width={720}
+                      height={960}
+                      className="max-h-72 rounded-lg object-contain"
+                    />
+                    <ZoomableImage
+                      src={item.secondarySrc}
+                      alt={`${item.title} — Twilio SMS`}
+                      caption="Real Twilio SMS confirmation delivered to client"
+                      width={562}
+                      height={252}
+                      className="rounded-lg object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="overflow-hidden rounded-xl border border-hairline/20 bg-canvas">
+                    <ZoomableImage
+                      src={item.src}
+                      alt={item.title}
+                      caption={item.description}
+                      width={1906}
+                      height={966}
+                      className="aspect-[16/10] object-cover object-top"
+                    />
+                  </div>
+                )}
               </div>
-            </div>
-          </section>
+              <div className="p-5">
+                <h3 className="font-display text-base font-semibold text-ink">{item.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+                  {item.description}
+                </p>
+              </div>
+            </ReflectiveCard>
+          ))}
         </div>
-      )}
-    </>
+      </section>
+    </div>
   );
 }
